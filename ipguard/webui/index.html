@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ipguard-token" content="__LOCAL_TOKEN__">
+  <title>项目知识产权预检</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到扫描配置</a>
+  <header class="masthead"><div class="wrap header-inner">
+    <h1>项目知识产权预检</h1>
+    <span class="local">本地工作台</span>
+  </div></header>
+  <main id="main" class="wrap">
+    <div class="workspace">
+      <section class="panel setup" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">扫描配置</h2>
+        <form id="scan-form">
+          <label for="project">项目目录</label>
+          <input id="project" name="project" type="text" placeholder="D:\work\my-app" autocomplete="off" required>
+          <small>粘贴本机源代码或最终交付物目录。</small>
+          <div class="pair">
+            <div><label for="scenario">使用场景</label>
+              <select id="scenario" name="scenario"><option value="distribution">对外交付</option><option value="saas">在线服务</option><option value="internal">内部使用</option></select>
+            </div>
+            <div><label for="markets">目标市场</label><input id="markets" name="markets" value="CN,US,EU" required aria-describedby="market-hint"></div>
+          </div>
+          <small id="market-hint">用逗号分隔。支持 CN、US、EU、JP、GB。</small>
+          <label class="check"><input name="commercial" type="checkbox" checked> 涉及商业用途</label>
+          <label class="check"><input name="modified" type="checkbox" checked> 可能改动第三方材料</label>
+          <details class="advanced">
+            <summary>导入已有证据</summary>
+            <label for="project-id">审批范围标识</label><input id="project-id" name="project_id" autocomplete="off" placeholder="可选，默认使用目录名">
+            <label for="sbom">SBOM 或 ScanCode JSON</label><textarea id="sbom" name="sbom" rows="2" placeholder="每行填写一个本机文件路径"></textarea>
+            <label for="reference">参考指纹库 JSON</label><input id="reference" name="reference" autocomplete="off">
+            <label for="approvals">审批记录 JSON</label><input id="approvals" name="approvals" autocomplete="off">
+          </details>
+          <button id="run" class="primary" type="submit">开始扫描</button>
+          <p id="scan-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="panel overview" aria-labelledby="overview-heading">
+        <div class="section-top"><h2 id="overview-heading">发布预检</h2><span id="verdict" class="state">等待扫描</span></div>
+        <p id="result-meta" class="secondary">扫描后可按风险筛选证据，并导出整改清单。</p>
+        <dl id="metrics" class="metrics" hidden></dl>
+        <div id="coverage" hidden>
+          <h3>扫描覆盖</h3><p id="coverage-summary"></p>
+          <div id="registry"></div>
+        </div>
+        <div id="exports" class="exports" hidden>
+          <button data-export="report.html" type="button">导出 HTML</button>
+          <button data-export="report.json" type="button">导出 JSON</button>
+          <button data-export="findings.csv" type="button">导出 CSV</button>
+        </div>
+        <p id="export-status" role="status"></p>
+        <p class="help-box">发布前按目标市场核对商标、专利及合同。清单保留人工复核所需的证据。</p>
+      </section>
+    </div>
+    <section id="results" class="panel findings" hidden aria-labelledby="finding-heading">
+      <div class="section-top"><h2 id="finding-heading">发现与整改</h2><span id="visible-count" class="secondary" role="status"></span></div>
+      <div class="filters">
+        <label>风险级别<select id="severity"><option value="">全部级别</option><option value="block">禁用</option><option value="high">高风险</option><option value="review">待复核</option><option value="notice">履约提示</option><option value="info">信息</option></select></label>
+        <label>类别<select id="category"><option value="">全部类别</option></select></label>
+        <label>查找<input id="search" type="search" placeholder="文件、证据或规则编号"></label>
+      </div>
+      <div id="rows"></div>
+      <div id="pagination" class="pagination" hidden><button id="previous" type="button">上一页</button><span id="page"></span><button id="next" type="button">下一页</button></div>
+    </section>
+  </main>
+</body>
+</html>

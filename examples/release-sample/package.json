@@ -1,0 +1,7 @@
+{
+  "name": "ipguard-synthetic-release",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {"fixture-package": "^1.2.0"}
+}

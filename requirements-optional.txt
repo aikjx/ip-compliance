@@ -1,0 +1,4 @@
+# Recommended parsers. The offline core also runs without these packages.
+fonttools[woff2]>=4.50,<5
+Pillow>=10.4,<13
+tomli>=2,<3 ; python_version < "3.11"

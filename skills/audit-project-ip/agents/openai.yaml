@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目知识产权预检"
+  short_description: "核对项目的商用授权、知识产权风险和发布前可执行整改措施"
+  default_prompt: "使用 $audit-project-ip 对指定项目进行商用授权与知识产权预检，并给出逐项整改建议。"

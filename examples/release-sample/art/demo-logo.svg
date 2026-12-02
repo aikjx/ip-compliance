@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Synthetic verification fixture">
+  <!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+  <path fill="#186050" d="M12 16h96v88H12z"/>
+  <circle cx="60" cy="60" r="23" fill="#f3ddad"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ip-compliance",
+  "version": "1.0.0",
+  "description": "Screen projects for commercial-use licensing and intellectual-property risks using a local MCP scanner and a guided review skill.",
+  "license": "MIT",
+  "keywords": ["software licenses", "SBOM", "intellectual property", "release review"],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "项目知识产权预检",
+        "shortDescription": "定位商用授权风险并生成整改清单。"
+      }
+    }
+  }
+}
