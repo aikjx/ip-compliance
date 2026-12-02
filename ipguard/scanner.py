@@ -13,11 +13,12 @@ from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-from . import VERSION, assets, evidence, inventory
+from . import VERSION, assets, evidence, inventory, standards
 from .licenses import Context, LEVEL, LICENSE_TEXT, SPDX, evaluate
 from .rules import ASSET_RULE, MARKET, RULES
 
 GATE_SEVERITIES = ("review", "high", "block")
+NON_WAIVABLE = {"SCAN_GAP", "STANDARD_SBOM_REQUIRED"}
 EXCLUDED = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__", "target", ".pytest_cache", ".mypy_cache", ".ipguard"}
 SECRET_DIRS = {".ssh", ".aws", ".gnupg"}
 SECRET_NAMES = {".npmrc", ".pypirc", ".netrc", "credentials", "credentials.json", "id_rsa", "id_ed25519"}
@@ -55,7 +56,7 @@ class Limits:
 
 
 class Scan:
-    def __init__(self, root, context, limits, exclude, threshold, as_of=None, project_id=None):
+    def __init__(self, root, context, limits, exclude, threshold, as_of=None, project_id=None, standards_profile="standard"):
         self.root = Path(root).resolve(strict=True)
         if not self.root.is_dir():
             raise ValueError("扫描目标必须是目录")
@@ -68,6 +69,11 @@ class Scan:
         if threshold not in GATE_SEVERITIES:
             raise ValueError("发布阈值无效")
         self.threshold = threshold
+        if standards_profile not in standards.PROFILES:
+            raise ValueError("未知标准校验档位")
+        self.standards_profile = standards_profile
+        self.standard_boms = []
+        self.standard_refs = []
         self.as_of = as_of or datetime.now().astimezone().date()
         self.counts = Counter()
         self.skipped = Counter()
@@ -82,7 +88,7 @@ class Scan:
 
     def issue(self, code, path, proof, checksum="", line=None, rule=None, **extra):
         severity, category, advice, source = rule or RULES[code]
-        if len(self.findings) >= 20000 and code != "SCAN_GAP":
+        if len(self.findings) >= 20000 and code not in NON_WAIVABLE:
             self.skipped["finding_limit"] += 1
             return
         proof = "".join(char if char.isprintable() else " " for char in str(proof))[:900]
@@ -108,12 +114,23 @@ class Scan:
         for index, path in enumerate(sboms, start=1):
             doc, checksum = evidence.json_file(path)
             source = "外部清单 {}/{}".format(index, Path(path).name)
-            comps, files, kind = inventory.import_inventory(doc, source)
+            checked = standards.inspect_bom(doc, source, checksum, imported=True)
+            self.standard_boms.append(checked)
+            if checked["status"] == "invalid":
+                raise ValueError("外部清单无法识别或声明了互相冲突的格式")
+            spdx3 = checked["standard"] == "SPDX" and checked["version"].startswith("3.")
+            enterprise_gap = (self.standards_profile == "enterprise" and checked["standard"] in standards.FORMAT_FIELDS
+                              and not checked["qualifies"])
+            if spdx3 or enterprise_gap:
+                self.issue("SCAN_GAP", source, "该清单未用于关联许可证。请检查标准证据详情并提供合适的构建清单。", checksum)
+                comps, files, kind = [], [], checked["standard"]
+            else:
+                comps, files, kind = inventory.import_inventory(doc, source)
+                if not comps and not files:
+                    self.issue("SCAN_GAP", source, "导入清单未列出组件或文件，核对构建清单的生成范围。", checksum)
             self.input_hashes[source] = checksum
             self.catalog.append({"kind": kind, "path": source, "sha256": checksum,
                                  "components": len(comps), "file_records": len(files)})
-            if not comps and not files:
-                self.issue("SCAN_GAP", source, "导入清单未列出组件或文件，核对构建清单的生成范围。", checksum)
             self.components.extend(comps)
             for filename, expression in files:
                 if filename and expression not in {"", "NONE", "NOASSERTION"}:
@@ -171,8 +188,9 @@ class Scan:
         extension = path.suffix.lower()
         category = assets.category(label)
         is_manifest = name in inventory.MANIFESTS or (name.startswith("requirements") and name.endswith(".txt"))
+        is_bom = standards.is_candidate(name)
         is_container = name in {"dockerfile", "containerfile"} or name.endswith((".dockerfile", ".containerfile"))
-        text_candidate = (is_manifest or extension in TEXT or RIGHTS_NAME.match(name) or EULA_NAME.match(name)
+        text_candidate = (is_manifest or is_bom or extension in TEXT or RIGHTS_NAME.match(name) or EULA_NAME.match(name)
                           or is_container or name in {".gitmodules", "makefile"})
         if not (category or text_candidate):
             self.counts["unclassified_files"] += 1
@@ -230,6 +248,14 @@ class Scan:
                 self.issue("SCAN_GAP", label, "清单结构错误或格式超出解析范围。", checksum)
         elif is_manifest:
             self.issue("SCAN_GAP", label, "清单为空或无法解析。", checksum)
+        if is_bom:
+            self.discover_bom(label, content, checksum)
+        if extension in {".md", ".rst", ".txt"} and content:
+            for item in standards.declared_standard_refs(content, label, checksum):
+                if len(self.standard_refs) < standards.MAX_DECLARATIONS:
+                    self.standard_refs.append(item)
+                else:
+                    self.counts["standards_declarations_omitted"] += 1
         if content:
             self.text_signals(label, name, category, content, checksum)
             if is_container:
@@ -244,6 +270,17 @@ class Scan:
                         images.add(stage.lower())
             elif name == ".gitmodules":
                 self.issue("VENDORED_CODE", label, "发现 Git 子模块声明，需核对固定提交及实际交付内容", checksum)
+
+    def discover_bom(self, label, content, checksum):
+        if self.counts["standards_boms_discovered"] >= standards.MAX_DISCOVERED:
+            self.counts["standards_boms_omitted"] += 1
+            return
+        try:
+            document = json.loads(content)
+        except (ValueError, RecursionError):
+            document = None
+        self.standard_boms.append(standards.inspect_bom(document, label, checksum, imported=False))
+        self.counts["standards_boms_discovered"] += 1
 
     def font(self, label, data, checksum):
         metadata, gap = assets.font_metadata(data)
@@ -359,6 +396,9 @@ class Scan:
 
     def finish(self, approvals):
         self.review_components()
+        ready_boms = sum(item["qualifies"] for item in self.standard_boms)
+        if self.standards_profile == "enterprise" and not ready_boms:
+            self.issue("STANDARD_SBOM_REQUIRED", "（发布证据）", "缺少满足本工具企业档关键字段和组件证据要求的显式导入 SBOM。")
         if self.category_counts["code"] and not self.project_grant:
             self.issue("PROJECT_GRANT", "（项目根目录）", "存在源代码，根许可证或受支持的项目级许可未识别")
         if not self.counts["scanned_files"] and not self.catalog:
@@ -383,6 +423,8 @@ class Scan:
                                                       "imports": self.catalog, "local_reference": bool(self.reference),
                                                       "image_engine": bool(assets.Image), "font_engine": bool(assets.TTFont)},
             "component_records": len(self.components), "summary": {level: active[level] for level in LEVEL},
+            "standards": {"profile": self.standards_profile, "qualifying_imports": ready_boms,
+                          "sboms": self.standard_boms, "declarations": self.standard_refs},
             "approval_status": approval_status, "market_links": market_links, "findings": records,
         }
 
@@ -406,7 +448,7 @@ class Scan:
                 result["expired"] += 1
             elif record is None:
                 result["unmatched"] += 1
-            elif record["code"] == "SCAN_GAP":
+            elif record["code"] in NON_WAIVABLE:
                 result["ineligible"] += 1
             else:
                 result["applied"] += 1
@@ -443,7 +485,7 @@ def remote_assets(line):
 
 
 def scan(root, context=Context(), limits=Limits(), exclude=(), threshold="review", sboms=(), reference=None, approvals=None,
-         as_of=None, project_id=None):
+         as_of=None, project_id=None, standards_profile="standard"):
     root = Path(root).resolve(strict=True)
     exact_exclusions = list(exclude)
     for control in filter(None, (reference, approvals, *sboms)):
@@ -451,7 +493,7 @@ def scan(root, context=Context(), limits=Limits(), exclude=(), threshold="review
             exact_exclusions.append(Path(control).resolve().relative_to(root).as_posix())
         except ValueError:
             pass
-    engine = Scan(root, context, limits, exact_exclusions, threshold, as_of, project_id)
+    engine = Scan(root, context, limits, exact_exclusions, threshold, as_of, project_id, standards_profile)
     engine.controls(sboms, reference)
     engine.walk()
     return engine.finish(approvals)

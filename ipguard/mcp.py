@@ -12,6 +12,7 @@ from .licenses import Context, LEVEL
 from .report import SCENARIOS, publish
 from .rules import MARKET, parse_markets
 from .scanner import EXCLUDED, SECRET_DIRS, SECRET_NAMES, SECRET_SUFFIXES, scan
+from .standards import PROFILES
 
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18")
@@ -36,6 +37,7 @@ TOOLS = {
         "properties": {
             "project": PATH_SCHEMA,
             "scenario": {"type": "string", "enum": list(SCENARIOS), "default": "distribution"},
+            "standards_profile": {"type": "string", "enum": list(PROFILES), "default": "standard"},
             "markets": {"type": "array", "items": {"type": "string", "enum": list(MARKET)},
                         "minItems": 1, "maxItems": len(MARKET)},
             "commercial": {"type": "boolean", "default": True},
@@ -180,13 +182,13 @@ class AuditTools:
         reference = scoped(self.evidence_root, args["reference"]) if "reference" in args else None
         regions = parse_markets(",".join(args["markets"])) if "markets" in args else Context().markets
         context = Context(args.get("scenario", "distribution"), args.get("commercial", True), regions, args.get("modified", True))
-        report = scan(project, context, sboms=sboms, reference=reference)
+        report = scan(project, context, sboms=sboms, reference=reference, standards_profile=args.get("standards_profile", "standard"))
         run_id = secrets.token_hex(16)
         self.runs[run_id] = report
         if len(self.runs) > KEEP_RUNS:
             self.runs.popitem(last=False)
         return {"run_id": run_id, **{key: report[key] for key in (
-            "project", "context", "counts", "gate", "summary", "coverage", "component_records", "market_links")}}
+            "project", "context", "counts", "gate", "summary", "coverage", "component_records", "market_links", "standards")}}
 
 
 def finding_summary(row):

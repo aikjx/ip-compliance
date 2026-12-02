@@ -27,6 +27,7 @@ RULES = {
     "SCAN_GAP": ("review", "扫描覆盖", "检查未读取或解析的内容，调整扫描范围或导入独立清单后重扫。", ""),
     "SCAN_EXCLUDED": ("info", "扫描覆盖", "核对排除项是否进入最终交付物，对交付物单独运行扫描。", ""),
     "MISSING_LICENSE": ("review", "软件依赖", "核对精确版本与发布物的许可证，导入带版本许可的 SBOM 或链接上游条款。", SPDX),
+    "STANDARD_SBOM_REQUIRED": ("block", "软件依赖", "从受控构建产物生成带明确版本和许可声明的 CycloneDX 或 SPDX 2.x JSON，显式导入后重扫。", "https://openchainproject.org/license-compliance"),
     "PROJECT_GRANT": ("review", "代码与架构", "为项目建立自有著作权、委托合同及第三方贡献档案，或补充适用的许可证。", COPYRIGHT),
     "LICENSE_CONFLICT": ("high", "软件依赖", "核对该版本的原始发布物和合同。消除清单中的冲突声明后重新导入。", SPDX),
     "MULTIPLE_MARKERS": ("review", "代码与架构", "确认许可声明适用于哪些文件或片段，并明确它们是备选条款还是叠加条款。", SPDX),

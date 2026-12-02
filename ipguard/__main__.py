@@ -12,6 +12,7 @@ from .licenses import Context
 from .report import SCENARIOS, publish, verdict
 from .rules import parse_markets
 from .scanner import GATE_SEVERITIES, Limits, scan
+from .standards import PROFILES
 
 
 def positive_number(low, high):
@@ -40,6 +41,7 @@ def cli():
     run.add_argument("--approvals", type=Path, help="受控审批 JSON")
     run.add_argument("--exclude", action="append", default=[], help="以项目相对路径匹配的大小写敏感 glob")
     run.add_argument("--gate", choices=GATE_SEVERITIES, default="review")
+    run.add_argument("--standards-profile", choices=PROFILES, default="standard", help="企业档要求有明确版本和许可的构建 SBOM")
     run.add_argument("--max-files", type=positive_number(1, 200000), default=Limits.files)
     run.add_argument("--max-file-mib", type=positive_number(1, 128), default=16)
     run.add_argument("--max-total-mib", type=positive_number(1, 4096), default=256)
@@ -89,7 +91,7 @@ def cli():
         except ValueError:
             pass
         report = scan(root, context, limits, exclusions, args.gate, args.sbom, args.reference, args.approvals,
-                      project_id=args.project_id)
+                      project_id=args.project_id, standards_profile=args.standards_profile)
         if args.model:
             report["model_advisory"] = model_review(report, args.model_detail)
         folder = publish(report, out)

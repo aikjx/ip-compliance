@@ -56,6 +56,7 @@ form.addEventListener("submit", async (event) => {
       markets: formData.get("markets"),
       commercial: formData.has("commercial"),
       modified: formData.has("modified"),
+      standards_profile: formData.get("standards_profile"),
       sbom: formData.get("sbom").split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
       reference: formData.get("reference").trim(),
       approvals: formData.get("approvals").trim()
@@ -98,6 +99,16 @@ function renderOverview(report) {
   const sources = Object.entries(report.market_links).flatMap(([market, links]) =>
     Object.entries(links).map(([label, url]) => link(market + " " + label, url)));
   q("#registry").replaceChildren(...sources);
+  const {standards} = report;
+  q("#standards-summary").textContent = "可用于企业发布门槛的 SBOM " + standards.qualifying_imports
+    + " 份 · 标准声明 " + standards.declarations.length + " 处";
+  const bomEvidence = standards.sboms.map((row) => element("li",
+    [row.path, [row.standard, row.version].filter(Boolean).join(" "), row.status_label,
+      "缺版本 " + row.missing_versions, "缺有效许可声明 " + row.missing_licenses,
+      ...row.structural_gaps].join(" · ")));
+  const declaredEvidence = standards.declarations.map((row) => element("li",
+    row.path + ":" + row.line + " · 声明引用 " + row.standard));
+  q("#standards-items").replaceChildren(...bomEvidence, ...declaredEvidence);
   for (const selector of ["#metrics", "#coverage", "#exports", "#results"]) q(selector).hidden = false;
   const categories = [...new Set(report.findings.map((row) => row.category))].sort();
   const options = ["", ...categories].map((name) => {

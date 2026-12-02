@@ -31,6 +31,10 @@
           <small id="market-hint">用逗号分隔。支持 CN、US、EU、JP、GB。</small>
           <label class="check"><input name="commercial" type="checkbox" checked> 涉及商业用途</label>
           <label class="check"><input name="modified" type="checkbox" checked> 可能改动第三方材料</label>
+          <label for="standards-profile">标准校验档位</label>
+          <select id="standards-profile" name="standards_profile">
+            <option value="standard">常规扫描</option><option value="enterprise">企业发布（需导入构建 SBOM）</option>
+          </select>
           <details class="advanced">
             <summary>导入已有证据</summary>
             <label for="project-id">审批范围标识</label><input id="project-id" name="project_id" autocomplete="off" placeholder="可选，默认使用目录名">
@@ -49,6 +53,7 @@
         <div id="coverage" hidden>
           <h3>扫描覆盖</h3><p id="coverage-summary"></p>
           <div id="registry"></div>
+          <h3>标准与证据</h3><p id="standards-summary"></p><ul id="standards-items"></ul>
         </div>
         <div id="exports" class="exports" hidden>
           <button data-export="report.html" type="button">导出 HTML</button>

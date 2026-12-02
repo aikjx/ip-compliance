@@ -40,6 +40,8 @@ python -m ipguard scan "D:\work\delivery" --reference "D:\audit\reference-db.jso
 
 工具还提供可单独使用的 **audit-project-ip** Skill 和本地 MCP 插件。Skill 指导模型组织扫描与整改，MCP 调用本项目的离线规则。见[大模型接入手册](docs/MODEL-INTEGRATION.md)。
 
+需要在 CI 核对交付 SBOM 时，运行 **python -m ipguard scan project --standards-profile enterprise --sbom product.cdx.json**。可用版本、三种分发产物以及开源工具对照见[企业应用与分发指南](docs/ADOPTION.md)。
+
 支持提供 Chat Completions 接口的模型服务，包括 OpenAI、企业兼容网关和 Ollama。使用实际模型名，按需设置密钥。
 
 ~~~powershell

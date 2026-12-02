@@ -150,7 +150,8 @@ class Handler(BaseHTTPRequestHandler):
             project_id = args.get("project_id", "")
             if not isinstance(project_id, str):
                 raise ValueError("项目标识类型无效")
-            report = scan(project, context, sboms=bom, reference=reference, approvals=approvals, project_id=project_id)
+            report = scan(project, context, sboms=bom, reference=reference, approvals=approvals, project_id=project_id,
+                          standards_profile=args.get("standards_profile", "standard"))
             run_id = secrets.token_hex(16)
             self.server.last = (run_id, report)
             self.json(200, {"run": run_id, "report": report})

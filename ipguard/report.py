@@ -41,6 +41,22 @@ def verdict(report):
     return "需要处理" if report["gate"]["blocked"] else "已通过配置的发布门槛"
 
 
+def standards_html(standards):
+    rows = []
+    for item in standards["sboms"]:
+        summary = " · ".join(filter(None, [
+            item["path"], (item["standard"] + " " + item["version"]).strip(), item["status_label"],
+            f"缺版本 {item['missing_versions']}", f"缺有效许可声明 {item['missing_licenses']}",
+            *item["structural_gaps"],
+        ]))
+        rows.append(f"<li>{escape(summary)}</li>")
+    for item in standards["declarations"]:
+        rows.append(f"<li>{escape(item['path'])}:{item['line']} · 声明引用 {escape(item['standard'])}</li>")
+    details = "<ul>" + "".join(rows) + "</ul>" if rows else ""
+    return (f"<section><h2>标准与证据</h2><p>档位 {escape(standards['profile'])} · "
+            f"可用于企业发布门槛的 SBOM {standards['qualifying_imports']} 份</p>{details}</section>")
+
+
 def html_text(report):
     records = []
     tips = {item["finding_id"]: item["action"] for item in report.get("model_advisory", {}).get("items", [])}
@@ -64,6 +80,7 @@ def html_text(report):
     summary = "".join(f"<div><strong>{report['summary'][key]}</strong><span>{label}</span></div>" for key, label in LABELS.items())
     model_status = report.get("model_advisory", {}).get("status")
     model_note = f" · 模型状态 {escape(model_status)}" if model_status else ""
+    evidence_section = standards_html(report["standards"]) if "standards" in report else ""
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -90,6 +107,7 @@ h3 .review {{ color: #664000; background: #fff0ce; }}
 <div class="metrics">{summary}</div><p>报告用于发布前筛查。授权范围、目标市场商标、专利及合约条款须按证据复核。</p></header>
 <section><h2>扫描覆盖</h2><p>扫描 {report['counts'].get('scanned_files',0)} 个文件 · 未分类 {report['counts'].get('unclassified_files',0)} 个 · 组件记录 {report['component_records']} · 已审批 {report['approval_status']['applied']}{model_note}</p>
 <p>清单与参考库 {escape(imports)}</p><p>跳过与排除 {escape(skipped)}</p><p>登记机关 {market}</p></section>
+{evidence_section}
 <h2>发现与整改</h2>{''.join(records) or '<p>本次范围内未发现规则触发项。</p>'}</body></html>"""
 
 
