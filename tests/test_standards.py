@@ -92,6 +92,15 @@ class StandardsTests(unittest.TestCase):
         self.assertFalse(item["qualifies"])
         self.assertTrue(report["gate"]["blocked"])
 
+    def test_unknown_spdx_exception_does_not_supply_enterprise_license_evidence(self):
+        document = cyclonedx()
+        document["components"][0]["licenses"] = [{"expression": "MIT WITH Unlisted-exception"}]
+        path = self.save("bom.json", document)
+        report = scan(self.root, sboms=[path], standards_profile="enterprise")
+        self.assertEqual(report["standards"]["sboms"][0]["missing_licenses"], 1)
+        self.assertEqual(report["standards"]["qualifying_imports"], 0)
+        self.assertTrue(report["gate"]["blocked"])
+
     def test_spdx3_is_recognized_but_never_counts_as_checked(self):
         path = self.save("project.spdx.jsonld", {"@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld", "@graph": []})
         report = scan(self.root, sboms=[path], standards_profile="enterprise")

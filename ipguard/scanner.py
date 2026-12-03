@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 from . import VERSION, assets, evidence, inventory, standards
 from .licenses import Context, LEVEL, LICENSE_TEXT, SPDX, evaluate
 from .rules import ASSET_RULE, MARKET, RULES
+from .spdx_catalog import EXCEPTION_IDS, LICENSE_IDS
 
 GATE_SEVERITIES = ("review", "high", "block")
 NON_WAIVABLE = {"SCAN_GAP", "STANDARD_SBOM_REQUIRED"}
@@ -424,6 +425,7 @@ class Scan:
                                                       "image_engine": bool(assets.Image), "font_engine": bool(assets.TTFont)},
             "component_records": len(self.components), "summary": {level: active[level] for level in LEVEL},
             "standards": {"profile": self.standards_profile, "qualifying_imports": ready_boms,
+                          "license_catalog": {"license_ids": len(LICENSE_IDS), "exception_ids": len(EXCEPTION_IDS)},
                           "sboms": self.standard_boms, "declarations": self.standard_refs},
             "approval_status": approval_status, "market_links": market_links, "findings": records,
         }

@@ -1,0 +1,10 @@
+{
+  "name": "ip-compliance",
+  "version": "1.2.0",
+  "description": "本地检查项目商用授权、知识产权风险和企业发布证据，并提供整改建议。",
+  "author": {"name": "aikjx"},
+  "repository": "https://github.com/aikjx/ip-compliance",
+  "license": "MIT",
+  "keywords": ["compliance", "license", "sbom"],
+  "category": "开发工具"
+}
