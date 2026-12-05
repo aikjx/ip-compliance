@@ -1,5 +1,6 @@
 import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -94,6 +95,43 @@ class DistributionTests(unittest.TestCase):
             report = json.loads(next(report_dir.rglob("report.json")).read_text(encoding="utf-8"))
             self.assertTrue(report["gate"]["blocked"])
             self.assertEqual(report["scanner_version"], VERSION)
+
+    def test_workbuddy_expert_zip_resolves_marketplace_resources_from_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            package(output)
+            with ZipFile(output / f"ip-compliance-workbuddy-expert-{VERSION}.zip") as archive:
+                self.assertIsNone(archive.testzip())
+                manifest = json.loads(archive.read(".codebuddy-plugin/plugin.json"))
+                self.assertEqual(manifest["expertType"], "agent")
+                self.assertEqual(manifest["version"], VERSION)
+                self.assertEqual(manifest["plugin"], manifest["name"])
+                self.assertIn("@", manifest["author"]["email"])
+                self.assertEqual(manifest["categoryId"], "11-SecurityCompliance")
+                self.assertIn(len(manifest["displayDescription"]["zh"]), range(40, 51))
+                self.assertEqual(len(manifest["tags"]), 3)
+                self.assertEqual(len(manifest["quickPrompts"]), 3)
+                self.assertEqual(manifest["defaultInitPrompt"], manifest["quickPrompts"][0])
+                agent_paths = [Path(path).as_posix() for path in manifest["agents"]]
+                self.assertIn(f"agents/{manifest['agentName']}.md", agent_paths)
+                for path in agent_paths:
+                    agent = archive.read(path).decode("utf-8")
+                    _, frontmatter, _ = agent.split("---", 2)
+                    fields = dict(line.split(": ", 1) for line in frontmatter.strip().splitlines())
+                    self.assertEqual(fields["name"], Path(path).stem)
+                    self.assertEqual(json.loads(fields["displayName"]), manifest["displayName"])
+                    self.assertEqual(json.loads(fields["profession"]), manifest["profession"])
+                    self.assertNotIn("tools", fields)
+                    self.assertEqual(json.loads(fields["skills"]), [Path(s).name for s in manifest["skills"]])
+                for skill in manifest["skills"]:
+                    base = Path(skill).as_posix()
+                    self.assertIn(f"{base}/SKILL.md", archive.namelist())
+                    self.assertIn(f"{base}/scripts/run.py", archive.namelist())
+                    self.assertIn(f"{base}/scripts/ipguard/__main__.py", archive.namelist())
+                avatar = archive.read(manifest["avatar"])
+                self.assertTrue(avatar.startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertEqual(struct.unpack(">II", avatar[16:24]), (512, 512))
+                self.assertLessEqual(len(avatar), 500_000)
 
     def test_local_zip_runs_sample_without_host_application(self):
         with tempfile.TemporaryDirectory() as temp:

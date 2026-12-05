@@ -1,0 +1,52 @@
+{
+  "name": "aikjx-ipguard-expert",
+  "expertType": "agent",
+  "agentName": "ipguard-release-review",
+  "description": "Review third-party license and intellectual property evidence before a software release.",
+  "author": {
+    "name": "aikjx",
+    "email": "aikjx@users.noreply.github.com"
+  },
+  "agents": ["./agents/ipguard-release-review.md"],
+  "skills": ["./skills/audit-project-ip"],
+  "homepage": "https://github.com/aikjx/ip-compliance",
+  "license": "MIT",
+  "displayName": {
+    "en": "IPGuard Review",
+    "zh": "IPGuard 知识产权预检"
+  },
+  "profession": {
+    "en": "Software Release Compliance Reviewer",
+    "zh": "软件发布合规审查"
+  },
+  "displayDescription": {
+    "en": "Review dependency licenses, font and asset rights, and evidence gaps before release. Prioritize fixes and follow-up checks.",
+    "zh": "审查项目发布前的依赖许可、字体和素材授权，核对证据缺口，按风险提供整改优先级与复核建议。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "11-SecurityCompliance",
+  "defaultInitPrompt": {
+    "en": "Review my release for third-party license risks and prioritize the fixes.",
+    "zh": "帮我做项目发布前的第三方授权预检，并按优先级列出整改事项。"
+  },
+  "plugin": "aikjx-ipguard-expert",
+  "tags": [
+    {"en": "License Review", "zh": "许可复核"},
+    {"en": "Font and Asset Rights", "zh": "字体与素材授权"},
+    {"en": "Release Evidence", "zh": "发布证据"}
+  ],
+  "quickPrompts": [
+    {
+      "en": "Review my release for third-party license risks and prioritize the fixes.",
+      "zh": "帮我做项目发布前的第三方授权预检，并按优先级列出整改事项。"
+    },
+    {
+      "en": "Review the font evidence and publishing rights in my IPGuard report.",
+      "zh": "复核这份 IPGuard 报告中的字体证据和商业发布授权。"
+    },
+    {
+      "en": "Check release blockers and evidence gaps in my scan and build SBOM.",
+      "zh": "根据扫描报告和构建 SBOM 核对发布阻断项与证据缺口。"
+    }
+  ]
+}

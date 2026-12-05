@@ -8,11 +8,12 @@
 | CodeBuddy 或 WorkBuddy 的插件导入 | `ip-compliance-codebuddy-plugin-1.3.0.zip` |
 | WorkBuddy 的独立技能上传 | `ip-compliance-workbuddy-1.3.0.zip` |
 | WorkBuddy 开放平台投稿 | `ip-compliance-workbuddy-market-1.3.0.zip` |
+| WorkBuddy 开放平台「配置专家」 | `ip-compliance-workbuddy-expert-1.3.0.zip` |
 | Codex 本地插件 | `ip-compliance-codex-1.3.0.zip` |
 
 如果插件入口要求目录，请解压插件包并选择直接包含 `.codebuddy-plugin` 的目录。该目录内的清单是 `.codebuddy-plugin/plugin.json`。技能包适用于独立技能上传入口。 [CodeBuddy 插件规范](https://www.codebuddy.cn/docs/cli/plugins) · [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
 
-WorkBuddy 客户端从「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」导入本地技能包。公开市场投稿使用专用 ZIP，在已认证的开发者后台创建技能并提交审核。投稿包包含中英文展示字段和离线扫描脚本。 [WorkBuddy 开放平台](https://open.workbuddy.cn/) · [投稿包规范](https://open.workbuddy.cn/docs/skill)
+WorkBuddy 客户端从「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」导入本地技能包。公开市场创建技能时上传技能投稿 ZIP。「配置专家」页面上传专家 ZIP，平台从压缩包根目录读取 `.codebuddy-plugin/plugin.json` 并解析专家资料。 [WorkBuddy 开放平台](https://open.workbuddy.cn/) · [技能规范](https://open.workbuddy.cn/docs/skill) · [专家规范](https://open.workbuddy.cn/docs/expert)
 
 运行需要 Python 3.8 或以上，并能通过 `python` 命令访问。从解压根目录运行以下命令，指定一个已授权、实际存在的扫描目录，再启动 CodeBuddy CLI。
 
@@ -37,11 +38,12 @@ python -m ipguard scan 'D:/audit/projects/my-app'
 | CodeBuddy or WorkBuddy plugin importer | `ip-compliance-codebuddy-plugin-1.3.0.zip` |
 | WorkBuddy standalone skill uploader | `ip-compliance-workbuddy-1.3.0.zip` |
 | WorkBuddy Open Platform submission | `ip-compliance-workbuddy-market-1.3.0.zip` |
+| WorkBuddy Open Platform Configure Expert | `ip-compliance-workbuddy-expert-1.3.0.zip` |
 | Codex local plugin | `ip-compliance-codex-1.3.0.zip` |
 
 If the importer asks for a directory, extract the plugin ZIP and select the folder directly containing `.codebuddy-plugin/plugin.json`. The manifest, `mcp.json`, and `skills/` are packaged for the plugin importer. [CodeBuddy plugin reference](https://www.codebuddy.cn/docs/cli/plugins-reference)
 
-Use Skills → Add Skill → Upload Skill in the desktop client to import the local skill. For public distribution, upload the marketplace ZIP when creating a skill in the verified developer console and submit it for review. [WorkBuddy Open Platform](https://open.workbuddy.cn/) · [Skill package reference](https://open.workbuddy.cn/docs/skill)
+Use Skills → Add Skill → Upload Skill in the desktop client to import the local skill. For a public skill, upload the marketplace ZIP when creating a skill. Use the expert ZIP at Configure Expert so the platform can resolve `.codebuddy-plugin/plugin.json` at the archive root. [WorkBuddy Open Platform](https://open.workbuddy.cn/) · [Skill package reference](https://open.workbuddy.cn/docs/skill) · [Expert package reference](https://open.workbuddy.cn/en/docs/expert)
 
 Install Python 3.8 or newer. If your system exposes only `python3`, use it in shell examples and set `command` to `python3` in the extracted `mcp.json` before loading the plugin. Start the CodeBuddy CLI from the extracted folder with an existing, authorized scan root.
 

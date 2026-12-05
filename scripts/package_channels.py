@@ -96,6 +96,18 @@ def package(output):
     market_zip = output / f"ip-compliance-workbuddy-market-{version}.zip"
     zip_write(market_zip, {f"{SKILL.name}/{path}": data for path, data in market_files.items()})
 
+    expert_source = ROOT / "channels/workbuddy-expert"
+    expert_manifest = json.loads((expert_source / CODEBUDDY_MANIFEST).read_text(encoding="utf-8"))
+    expert_manifest["version"] = version
+    expert_paths = ("README.md", expert_manifest["avatar"], *expert_manifest["agents"])
+    expert_paths = [Path(path).as_posix() for path in expert_paths]
+    expert = {path: (expert_source / path).read_bytes() for path in expert_paths}
+    expert[CODEBUDDY_MANIFEST] = (json.dumps(expert_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    expert["LICENSE"] = plugin_files["LICENSE"]
+    expert.update((f"{SKILL.as_posix()}/{path}", data) for path, data in market_files.items() if path != "LICENSE")
+    expert_zip = output / f"ip-compliance-workbuddy-expert-{version}.zip"
+    zip_write(expert_zip, expert)
+
     metadata = f"slug: {SLUG}\ndisplayName: 项目知识产权预检\nversion: {version}\nsummary: 本地扫描商用授权与项目标准证据\nlicense: MIT\n"
     publisher = dict(workbuddy)
     publisher["SKILL.md"] = ("---\n" + metadata + header + "\n---\n" + body + client_instructions).encode("utf-8")
@@ -125,7 +137,7 @@ def package(output):
     local.update(engine)
     local_zip = output / f"ip-compliance-local-{version}.zip"
     zip_write(local_zip, local)
-    return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip, market_zip
+    return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip, market_zip, expert_zip
 
 
 def main():
