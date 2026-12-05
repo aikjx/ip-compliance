@@ -81,6 +81,10 @@ def html_text(report):
     model_status = report.get("model_advisory", {}).get("status")
     model_note = f" · 模型状态 {escape(model_status)}" if model_status else ""
     evidence_section = standards_html(report["standards"]) if "standards" in report else ""
+    checklist = "".join(f"<li><strong>{escape(row['domain'])}</strong> · {row['signals']} 条信号 · "
+                        f"{escape(row['review'])}</li>" for row in report.get("commercial_review", []))
+    commercial_section = (f"<section><h2>商务与版权复核</h2><p>按实际用途及目标地区确认每项是否适用。</p>"
+                          f"<ul>{checklist}</ul></section>") if checklist else ""
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -108,6 +112,7 @@ h3 .review {{ color: #664000; background: #fff0ce; }}
 <section><h2>扫描覆盖</h2><p>扫描 {report['counts'].get('scanned_files',0)} 个文件 · 未分类 {report['counts'].get('unclassified_files',0)} 个 · 组件记录 {report['component_records']} · 已审批 {report['approval_status']['applied']}{model_note}</p>
 <p>清单与参考库 {escape(imports)}</p><p>跳过与排除 {escape(skipped)}</p><p>登记机关 {market}</p></section>
 {evidence_section}
+{commercial_section}
 <h2>发现与整改</h2>{''.join(records) or '<p>本次范围内未发现规则触发项。</p>'}</body></html>"""
 
 

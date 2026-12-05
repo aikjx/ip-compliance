@@ -109,6 +109,9 @@ function renderOverview(report) {
   const declaredEvidence = standards.declarations.map((row) => element("li",
     row.path + ":" + row.line + " · 声明引用 " + row.standard));
   q("#standards-items").replaceChildren(...bomEvidence, ...declaredEvidence);
+  const commercialItems = (report.commercial_review || []).map((row) =>
+    element("li", row.domain + " · " + row.signals + " 条信号 · " + row.review));
+  q("#commercial-items").replaceChildren(...commercialItems);
   for (const selector of ["#metrics", "#coverage", "#exports", "#results"]) q(selector).hidden = false;
   const categories = [...new Set(report.findings.map((row) => row.category))].sort();
   const options = ["", ...categories].map((name) => {

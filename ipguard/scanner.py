@@ -13,9 +13,10 @@ from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-from . import VERSION, assets, evidence, inventory, standards
+from . import VERSION, assets, business, evidence, font_evidence, inventory, standards
 from .licenses import Context, LEVEL, LICENSE_TEXT, SPDX, evaluate
 from .rules import ASSET_RULE, MARKET, RULES
+from .spdx_catalog import EXCEPTION_IDS, LICENSE_IDS
 
 GATE_SEVERITIES = ("review", "high", "block")
 NON_WAIVABLE = {"SCAN_GAP", "STANDARD_SBOM_REQUIRED"}
@@ -24,7 +25,8 @@ SECRET_DIRS = {".ssh", ".aws", ".gnupg"}
 SECRET_NAMES = {".npmrc", ".pypirc", ".netrc", "credentials", "credentials.json", "id_rsa", "id_ed25519"}
 SECRET_SUFFIXES = {".pem", ".pfx", ".p12", ".key", ".keystore"}
 TEXT = assets.CODE | {".md", ".rst", ".txt", ".html", ".htm", ".css", ".scss", ".less", ".json", ".toml", ".xml",
-                      ".yml", ".yaml", ".properties", ".conf", ".svg", ".vue", ".lock"}
+                      ".yml", ".yaml", ".properties", ".conf", ".svg", ".vue", ".lock", ".sass", ".styl",
+                      ".svelte", ".astro", ".qss", ".xaml"}
 MARKERS = re.compile(r"(?im)^\s*(?:(?:[#;/*-]+|<!--)\s*)?SPDX-License-Identifier:\s*([^\r\n]+)")
 COPY_CONTEXT = re.compile(r"(?:adapted from|copied from|based on|derived from|source code from|modified from|移植自|复制自|改编自|参考实现)", re.I)
 COPYRIGHT = re.compile(r"(?:copyright\s*(?:©|\(c\))?\s*(?:19|20)\d{2}|©\s*(?:19|20)\d{2})", re.I)
@@ -32,11 +34,12 @@ NO_GRANT = re.compile(r"(?:all rights reserved|版权所有[，, ]*保留所有�
 PATENT_NUMBER = re.compile(r"(?<![A-Za-z0-9])(?:US\s?\d{7,11}(?:[A-Z][0-9]?)?|CN\s?\d{8,13}(?:\.\d|[A-Z][0-9]?)?|(?:WO|EP|JP|GB|DE|KR)\s?\d{6,12}(?:[A-Z][0-9]?)?|ZL\s?\d{8,13}(?:\.\d)?)(?![A-Za-z0-9])", re.I)
 PATENT_TERM = re.compile(r"(?:\bpatent(?:ed| pending)\b|\bpatent no\.?|专利号|专利申请|专利保护|已获专利|自由实施分析|\bclaim chart\b)", re.I)
 MARK_TOKENS = re.compile(r"(?:[®™]|registered trademark|注册商标|商标申请)", re.I)
-URL = re.compile(r'''https?://[^\s)\]>"']+''', re.I)
-ASSET_CDN = re.compile(r"^(?:fonts\.(?:googleapis|gstatic)\.com|use\.typekit\.net|images\.unsplash\.com|images\.pexels\.com|i\.imgur\.com)$")
-FONT_CDN = re.compile(r"^(?:fonts\.(?:googleapis|gstatic)\.com|use\.typekit\.net)$")
-FONT_SOURCE = re.compile(r"@font-face|data:\s*(?:font/|application/(?:font|x-font))|local\(\s*['\"]?", re.I)
-URL_ASSET = re.compile(r"\.(?:woff2?|tt[cf]|ot[cf]|svg|png|jpe?g|webp|avif|gif|ico|mp[34]|wav|ogg|flac|webm|zip|wasm|jar|dll)(?:$|[?#])", re.I)
+URL = re.compile(r'''(?:https?:)?//[^\s)\]>"']+''', re.I)
+ASSET_CDN = {"images.unsplash.com", "images.pexels.com", "i.imgur.com"}
+FONT_CDN = {"fonts.googleapis.com", "fonts.gstatic.com", "use.typekit.net", "p.typekit.net"}
+FONT_SOURCE = re.compile(r"@font-face|data:\s*(?:font/|application/(?:font|x-font))|<font(?:-face)?\b|local\(", re.I)
+URL_ASSET = re.compile(r"\.(?:svg|png|jpe?g|webp|avif|gif|ico|mp[34]|wav|ogg|flac|webm|zip|wasm|jar|dll)$", re.I)
+OFL_VERSION = re.compile(r"\b(?:OFL[- ]?|SIL Open Font License(?:,?\s+Version)?\s+)(1\.[01])\b", re.I)
 VENDOR = {"vendor", "third_party", "third-party", "extern", "external", "vendored", "3rdparty"}
 RIGHTS_NAME = re.compile(r"^(?:licen[cs]e|licensing|copying|copyright|ofl|eula|notice|third[-_ ]party[-_ ]notices)(?:[._-]|$)", re.I)
 EULA_NAME = re.compile(r"^(?:eula|commercial[-_ ]licen[cs]e)(?:[._-]|$)", re.I)
@@ -45,6 +48,9 @@ OWNER_BY_CATEGORY = {
     "软件依赖": "工程／软件供应链", "扫描覆盖": "构建／发布", "商标与 LOGO": "品牌／知识产权",
     "专利": "研发／专利代理师", "字体": "设计／采购", "视觉素材": "设计／采购",
     "音视频": "内容／采购", "模型与数据": "数据治理／法务", "商业软件": "采购／发布",
+    "商务许可": "采购／法务", "权属与版权": "采购／知识产权", "数据合规": "隐私／法务",
+    "外部服务": "供应商管理／法务", "交易合规": "产品／财务／法务",
+    "宣传合规": "市场／法务", "贸易合规": "出口管制／法务", "无障碍": "产品／测试",
 }
 
 
@@ -190,9 +196,18 @@ class Scan:
         is_manifest = name in inventory.MANIFESTS or (name.startswith("requirements") and name.endswith(".txt"))
         is_bom = standards.is_candidate(name)
         is_container = name in {"dockerfile", "containerfile"} or name.endswith((".dockerfile", ".containerfile"))
+        is_document = extension in font_evidence.DOCUMENTS
         text_candidate = (is_manifest or is_bom or extension in TEXT or RIGHTS_NAME.match(name) or EULA_NAME.match(name)
+                          or business.TERMS_FILE.match(name) and not is_document
                           or is_container or name in {".gitmodules", "makefile"})
-        if not (category or text_candidate):
+        if not (category or text_candidate or is_document or self.reference):
+            try:
+                if font_evidence.has_sfnt_signature(evidence.regular_bytes(path, 12, prefix=True)):
+                    category = "font"
+            except (OSError, ValueError):
+                self.skip("font_probe_unreadable", label)
+                return
+        if not (category or text_candidate or is_document):
             self.counts["unclassified_files"] += 1
             if not self.reference:
                 return
@@ -218,8 +233,10 @@ class Scan:
         self.counts["scanned_files"] += 1
         self.counts["bytes_read"] += len(data)
         checksum = hashlib.sha256(data).hexdigest()
+        if font_evidence.has_sfnt_signature(data):
+            category = "font"
         content = ""
-        if text_candidate:
+        if text_candidate and category != "font":
             try:
                 content = evidence.decode(data)
             except UnicodeError:
@@ -230,6 +247,13 @@ class Scan:
                 self.issue(ASSET_RULE[category], label, "交付范围内发现候选文件", checksum)
         if category == "font":
             self.font(label, data, checksum)
+        elif is_document:
+            self.counts["font_documents_examined"] += 1
+            proof, gap = font_evidence.document_fonts(label, data)
+            if gap:
+                self.issue("FONT_METADATA", label, proof, checksum)
+            elif proof:
+                self.issue("DOCUMENT_FONT_EMBEDDING", label, proof, checksum)
         if self.reference:
             before = bool(self.reference.visual and extension in assets.RASTER and assets.Image)
             if before:
@@ -286,19 +310,37 @@ class Scan:
         metadata, gap = assets.font_metadata(data)
         if gap:
             self.issue("FONT_METADATA", label, gap, checksum)
+        family, source = font_evidence.system_family(PurePosixPath(label).stem, filename=True)
+        if family:
+            self.issue("FONT_SYSTEM_FILE", label, "文件名与系统字库候选匹配 " + family, checksum,
+                       rule=(*RULES["FONT_SYSTEM_FILE"][:3], source))
         for index, face in enumerate(metadata, start=1):
+            self.counts["font_faces_parsed"] += 1
             flags = face["embedding_flags"]
-            family = "".join(char if char.isprintable() else " " for char in face["family"])[:100]
-            proof = "子字体 {} | {} | fsType={}".format(index, family or "名称缺失",
-                                                        f"0x{flags:04x}" if flags is not None else "缺失")
-            if flags is not None and flags & 0xF == 2:
+            proof = " | ".join([f"子字体 {index}", face["family"][:100] or "名称缺失",
+                                f"fsType=0x{flags:04x}" if flags is not None else "fsType 缺失",
+                                *(face[key][:100] for key in ("postscript", "version", "manufacturer") if face[key])])
+            self.issue("FONT_FACE_IDENTIFIED", label, proof, checksum)
+            resolved, source = font_evidence.system_family(face["family"])
+            if resolved and resolved != family:
+                self.issue("FONT_SYSTEM_FILE", label, proof + " | 系统字库候选 " + resolved, checksum,
+                           rule=(*RULES["FONT_SYSTEM_FILE"][:3], source))
+            mode = flags & 0xF if flags is not None else None
+            if mode == 2:
                 self.issue("FONT_RESTRICTED", label, proof, checksum)
-            elif flags is None or flags & 0xF != 0 or flags & 0x300:
+            elif mode != 0:
                 self.issue("FONT_EMBEDDING", label, proof, checksum)
-            if re.search(r"\b(?:OFL[- >]?1\.1|SIL Open Font License)\b|openfontlicense\.org", face["license"] + " " + face["license_url"], re.I):
-                self.license("OFL-1.1", label, checksum, category="字体", detail=proof, certainty="字体元数据")
-            if re.search(r"personal use only|non[- ]commercial use only|prohibited from embedding|仅限个人使用|仅限非商用",
-                         face["license"], re.I):
+            if flags is not None:
+                restrictions = [message for bit, message in ((0x100, "禁止子集化"), (0x200, "仅允许嵌入位图")) if flags & bit]
+                if (flags & ~0x30E) or mode not in {0, 2, 4, 8}:
+                    restrictions.append(f"OS/2 v{face['os2_version']} 存在保留位或多个嵌入模式位")
+                if restrictions:
+                    self.issue("FONT_EMBEDDING_FLAGS", label, proof + " | " + "、".join(restrictions), checksum)
+            declared = OFL_VERSION.search(face["license"])
+            if declared:
+                self.license("OFL-" + declared[1], label, checksum, category="字体", detail=proof, certainty="字体元数据")
+            restricted = business.PATTERNS["COMMERCIAL_RESTRICTION"][0].search(face["license"])
+            if restricted or re.search(r"prohibited from embedding|不得嵌入", face["license"], re.I):
                 self.issue("FONT_RESTRICTED", label, proof + " | 内嵌许可元数据含用途限制", checksum)
 
     def text_signals(self, label, name, category, content, checksum):
@@ -326,6 +368,9 @@ class Scan:
         if category == "code" and (parts & VENDOR):
             self.issue("VENDORED_CODE", label, "文件路径指向供应商或第三方代码目录", checksum)
         seen = set()
+        families = set()
+        styles = category == "code" or extension_is_style(label)
+        compliance_patterns = business.line_patterns(label)
         for line_number, line in enumerate(content.splitlines(), 1):
             def signal(code, proof):
                 if code not in seen:
@@ -350,13 +395,34 @@ class Scan:
                     seen.add(token)
             elif PATENT_TERM.search(line):
                 signal("PATENT_REVIEW", "存在专利措辞，需确认对应功能和文件")
-            if FONT_SOURCE.search(line) and (category in {"code", "font"} or extension_is_style(label)):
+            if styles and FONT_SOURCE.search(line):
                 signal("FONT_REFERENCE", "发现字库加载声明、字体内嵌或本地字库引用")
-            for host, is_font in remote_assets(line):
-                code = "FONT_REFERENCE" if is_font else "EXTERNAL_ASSET"
+            if styles:
+                for key, family, known, source in font_evidence.style_families(line):
+                    identity = known or key
+                    if identity in families:
+                        continue
+                    if len(families) >= 80:
+                        signal("SCAN_GAP", "单文件字体族候选超过 80 项，请单独检查生成的样式清单")
+                        break
+                    families.add(identity)
+                    code = "FONT_SYSTEM_REFERENCE" if known else "FONT_NAMED_REFERENCE"
+                    rule = (*RULES[code][:3], source) if source else None
+                    self.issue(code, label, "字库族名候选 " + family + (f" ({known})" if known else ""),
+                               checksum, line_number, rule=rule)
+            for code, pattern in compliance_patterns.items():
+                if code not in seen and pattern.search(line):
+                    if code == "COMMERCIAL_RESTRICTION" and (not self.context.commercial or not business.TERMS_FILE.match(name)):
+                        self.issue(code, label, "检测到用途限制条款候选", checksum, line_number,
+                                   ("review", *RULES[code][1:]))
+                        seen.add(code)
+                    else:
+                        signal(code, "检测到与审查事项相关的条款或声明，核对文件原文和实际适用范围")
+            for host, code in remote_assets(line):
                 token = code + ":" + host
                 if token not in seen:
-                    self.issue(code, label, "外部资源主机 " + host, checksum, line_number)
+                    detail = business.SERVICES.get(host, "外部资源")
+                    self.issue(code, label, detail + "主机 " + host, checksum, line_number)
                     seen.add(token)
 
     def review_components(self):
@@ -424,8 +490,10 @@ class Scan:
                                                       "image_engine": bool(assets.Image), "font_engine": bool(assets.TTFont)},
             "component_records": len(self.components), "summary": {level: active[level] for level in LEVEL},
             "standards": {"profile": self.standards_profile, "qualifying_imports": ready_boms,
+                          "license_catalog": {"license_ids": len(LICENSE_IDS), "exception_ids": len(EXCEPTION_IDS)},
                           "sboms": self.standard_boms, "declarations": self.standard_refs},
             "approval_status": approval_status, "market_links": market_links, "findings": records,
+            "commercial_review": business.review_checklist(records),
         }
 
     def apply_approvals(self, records, approvals):
@@ -470,7 +538,8 @@ def exact_version(item):
 
 
 def extension_is_style(path):
-    return PurePosixPath(path).suffix.lower() in {".css", ".scss", ".less", ".html", ".htm"}
+    return PurePosixPath(path).suffix.lower() in {".css", ".scss", ".sass", ".less", ".styl", ".html", ".htm",
+                                                ".svg", ".vue", ".svelte", ".astro", ".qss", ".xaml"}
 
 
 def remote_assets(line):
@@ -480,8 +549,16 @@ def remote_assets(line):
             host = url.hostname or ""
         except ValueError:
             continue
-        if re.fullmatch(r"[a-z0-9.-]{1,253}", host) and (URL_ASSET.search(url.path) or ASSET_CDN.fullmatch(host)):
-            yield host, bool(FONT_CDN.fullmatch(host) or re.search(r"\.(?:tt[cf]|ot[cf]|woff2?)$", url.path, re.I))
+        if not re.fullmatch(r"[a-z0-9.-]{1,253}", host):
+            continue
+        if host in {"use.typekit.net", "p.typekit.net"}:
+            yield host, "ADOBE_FONT_HOST"
+        elif host in FONT_CDN or PurePosixPath(url.path).suffix.lower() in assets.FONTS:
+            yield host, "FONT_REFERENCE"
+        elif host in business.SERVICES:
+            yield host, "SERVICE_TERMS_REVIEW"
+        elif host in ASSET_CDN or URL_ASSET.search(url.path):
+            yield host, "EXTERNAL_ASSET"
 
 
 def scan(root, context=Context(), limits=Limits(), exclude=(), threshold="review", sboms=(), reference=None, approvals=None,
