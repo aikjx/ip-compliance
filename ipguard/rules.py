@@ -6,6 +6,8 @@ TRADEMARK = "https://www.wipo.int/en/web/global-brand-database/index"
 PATENTS = "https://www.wipo.int/publications/en/details.jsp?id=4501"
 COPYRIGHT = "https://www.copyright.gov/register/tx-programs.html"
 FONTS = "https://learn.microsoft.com/en-us/typography/opentype/spec/os2"
+PRIVACY = "https://eur-lex.europa.eu/eli/reg/2016/679"
+ADVERTISING = "https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business"
 MARKET = {
     "CN": {"商标": "https://wcjs.sbj.cnipa.gov.cn/", "专利": "https://pss-system.cponline.cnipa.gov.cn/conventionalSearch"},
     "US": {"商标": "https://www.uspto.gov/trademarks/search", "专利": "https://www.uspto.gov/patents/search/patent-public-search"},
@@ -40,7 +42,23 @@ RULES = {
     "FONT_RESTRICTED": ("high", "字体", "暂停相关字体的打包或嵌入，联系权利方取得书面许可，或替换为有可验证授权的字体。", FONTS),
     "FONT_EMBEDDING": ("review", "字体", "区分文档嵌入和重新分发。核对预览打印、可编辑、子集化或位图限制及正版 EULA。", FONTS),
     "FONT_METADATA": ("review", "字体", "用字体工具解析文件并获取原始发行物中的许可。必要时安装字体解析扩展。", FONTS),
+    "FONT_FACE_IDENTIFIED": ("info", "字体", "把子字体、版本和发行渠道对应到许可证明，再核对实际嵌入或分发方式。", FONTS),
     "FONT_REFERENCE": ("review", "字体", "确认字体通过系统回退、在线服务、内嵌数据还是分发文件加载，并核对具体渠道授权。", OFL),
+    "FONT_NAMED_REFERENCE": ("review", "字体", "定位实际加载的字体文件及来源，核对该版本和渠道的授权。需要随包分发时保存上游许可证或采购证据。", OFL),
+    "FONT_SYSTEM_REFERENCE": ("notice", "字体", "核对是否仅引用客户系统自带字库。若网页自托管、应用打包或服务器复制，先核对对应分发或服务器授权。", FONTS),
+    "FONT_SYSTEM_FILE": ("review", "字体", "确认该字库实际发行版本及授权方。仅有系统安装许可时，向权利方核对扩展许可或改用已核验的替代字库。", FONTS),
+    "FONT_EMBEDDING_FLAGS": ("review", "字体", "确认厂商许可与 OS/2 表版本，复查互斥位和保留位。涉及子集化或轮廓嵌入时核对实际交付流程。", FONTS),
+    "DOCUMENT_FONT_EMBEDDING": ("review", "字体", "用文档检查工具列出实际嵌入字体，按编辑、预览打印、子集化和交付方式匹配授权，必要时重新导出。", FONTS),
+    "ADOBE_FONT_HOST": ("review", "字体", "核对线上项目的订阅和授权主体。客户交付时验证客户自己的 Web Project，若需本地分发则核对字库厂商授权。", "https://helpx.adobe.com/fonts/web/font-licensing/webfont-licensing.html"),
+    "COMMERCIAL_RESTRICTION": ("high", "商务许可", "记录限制条款所覆盖的文件和版本。暂停相关商用、生产或交付范围，补采购许可、移除或替换后重扫。", COPYRIGHT),
+    "CONTRACT_SCOPE_REVIEW": ("review", "商务许可", "把授权主体、地域、席位、期限、生产、再分发和转授权逐项对应合同及交付清单。", COPYRIGHT),
+    "RIGHTS_CHAIN_REVIEW": ("review", "权属与版权", "保留职务或委托作品合同、权利转让、转载、肖像、音乐或用户内容授权，无法证明时移除或换用可授权素材。", "https://www.wipo.int/en/web/copyright/protection"),
+    "PRIVACY_REVIEW": ("review", "数据合规", "形成实际数据流与供应商台账，核对收集目的、权利告知、留存、删除、处理协议及出境要求。", PRIVACY),
+    "SERVICE_TERMS_REVIEW": ("review", "外部服务", "按供应商核对商用套餐、调用额度、转售限制、数据访问、归属与客户迁移条款。", PRIVACY),
+    "BILLING_REVIEW": ("review", "交易合规", "核对目标市场的订阅披露、确认、退订和退款路径，用测试订单验证并保存结果。", "https://eur-lex.europa.eu/eli/dir/2011/83/oj/eng"),
+    "ADVERTISING_REVIEW": ("review", "宣传合规", "保留宣传承诺、合作关系、客户评价的证据及同意记录，审查夸大表述和商业关系披露。", ADVERTISING),
+    "TRADE_CONTROL_REVIEW": ("review", "贸易合规", "由合规人员核对产品分类、目的地、最终用户和用途，留存授权或适用例外的依据。", "https://www.bis.gov/regulations/ear/742"),
+    "ACCESSIBILITY_REVIEW": ("review", "无障碍", "核对声明版本和覆盖范围，保存键盘、读屏、文本替代和颜色对比的实际测试记录。", "https://www.w3.org/TR/WCAG22/"),
     "PICTURE_PROVENANCE": ("review", "视觉素材", "追查原图、作者、采购订单及用途，检查署名、改编、转售、人员肖像和地域限制。", CC),
     "MEDIA_PROVENANCE": ("review", "音视频", "核对素材授权及发行范围。视用途验证音乐词曲、录音、同步、演出或肖像权限。", CC),
     "TRADEMARK_REVIEW": ("review", "商标与 LOGO", "按目标地区检索文字、读音、图样及商品服务。核对品牌授权和误认关联风险。", TRADEMARK),

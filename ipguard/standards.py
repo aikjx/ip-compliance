@@ -183,7 +183,8 @@ def inspect_bom(document, path, checksum, imported):
             expressions, license_structure = declared_licenses(row, standard)
             malformed_licenses |= not license_structure
             declarations = [item for item in expressions if item.upper() not in UNKNOWN]
-            missing_license += not declarations or any(evaluate(item, Context())[0].code == "LICENSE_INVALID" for item in declarations)
+            missing_license += not declarations or any(evaluate(item, Context())[0].code in {
+                "LICENSE_INVALID", "LICENSE_EXCEPTION_UNKNOWN"} for item in declarations)
         if malformed:
             structure_gaps.append(FORMAT_FIELDS[standard][0] + "[]")
         if malformed_licenses:

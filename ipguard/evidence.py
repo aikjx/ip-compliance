@@ -18,11 +18,11 @@ def is_link(info):
     return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & LINK_FLAG)
 
 
-def regular_bytes(path, limit):
+def regular_bytes(path, limit, *, prefix=False):
     original = path.lstat()
     if is_link(original) or not stat.S_ISREG(original.st_mode):
         raise ValueError("文件不是可读取的普通文件")
-    if original.st_size > limit:
+    if not prefix and original.st_size > limit:
         raise ValueError("文件超过读取上限")
     try:
         descriptor = os.open(str(path), os.O_RDONLY | getattr(os, "O_BINARY", 0)
@@ -31,11 +31,12 @@ def regular_bytes(path, limit):
             before = os.fstat(handle.fileno())
             if not stat.S_ISREG(before.st_mode) or not os.path.samestat(original, before):
                 raise ValueError("文件在读取前发生变化")
-            data = handle.read(limit + 1)
+            data = handle.read(limit if prefix else limit + 1)
             after = os.fstat(handle.fileno())
     except OSError:
         raise
-    if len(data) > limit or before.st_mtime_ns != after.st_mtime_ns or len(data) != after.st_size:
+    expected = min(limit, after.st_size) if prefix else after.st_size
+    if len(data) > limit or before.st_mtime_ns != after.st_mtime_ns or before.st_size != after.st_size or len(data) != expected:
         raise ValueError("文件超过读取上限或在读取中被修改")
     return data
 

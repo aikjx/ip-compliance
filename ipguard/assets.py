@@ -6,6 +6,8 @@ import re
 import struct
 from pathlib import PurePosixPath
 
+from .font_evidence import basic_faces
+
 try:
     from PIL import Image, ImageOps
 except ImportError:
@@ -16,7 +18,8 @@ try:
 except ImportError:
     TTFont = TTCollection = None
 
-FONTS = {".ttf", ".otf", ".woff", ".woff2", ".ttc", ".otc", ".eot"}
+FONTS = {".ttf", ".otf", ".woff", ".woff2", ".ttc", ".otc", ".eot", ".dfont", ".fon", ".fnt", ".pfa", ".pfb",
+         ".pfm", ".afm", ".bdf", ".pcf", ".sfd", ".ufoz", ".glyphs"}
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg", ".ico", ".bmp", ".tif", ".tiff", ".psd", ".ai", ".eps"}
 RASTER = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
 MEDIA = {".mp3", ".wav", ".ogg", ".flac", ".mp4", ".webm", ".mov", ".m4a", ".aac"}
@@ -37,6 +40,8 @@ def category(path):
     name = PurePosixPath(path)
     ext = name.suffix.lower()
     if ext in FONTS:
+        return "font"
+    if name.name.lower() == "fontinfo.plist" and any(part.lower().endswith(".ufo") for part in name.parts[:-1]):
         return "font"
     if ext in IMAGES:
         return "logo" if BRAND.search(path) else "image"
@@ -59,7 +64,8 @@ def category(path):
 
 def font_metadata(data):
     if not TTFont:
-        return [], "当前环境缺少 fontTools，未解析字体内嵌元数据。"
+        basic = basic_faces(data)
+        return basic, "当前环境缺少 fontTools，需补查字库名称和内嵌许可等完整元数据。"
     try:
         if data[:4] == b"wOF2" and struct.unpack_from(">I", data, 16)[0] > 64 * 1024 * 1024:
             return [], "字体解压声明超过分析限制。"
@@ -77,17 +83,21 @@ def font_metadata(data):
         with TTFont(io.BytesIO(data), lazy=True) as font:
             return [one_font(font)], ""
     except Exception:
-        return [], "当前字体格式、元数据或压缩方式未能解析。"
+        return basic_faces(data), "当前字体格式、元数据或压缩方式未能完整解析。"
 
 
 def one_font(font):
-    flags = font["OS/2"].fsType if "OS/2" in font else None
+    metrics = font["OS/2"] if "OS/2" in font else None
     names = font["name"] if "name" in font else None
     return {
         "family": names.getDebugName(16) or names.getDebugName(1) or "" if names else "",
         "license": names.getDebugName(13) or "" if names else "",
         "license_url": names.getDebugName(14) or "" if names else "",
-        "embedding_flags": flags,
+        "postscript": names.getDebugName(6) or "" if names else "",
+        "version": names.getDebugName(5) or "" if names else "",
+        "manufacturer": names.getDebugName(8) or "" if names else "",
+        "embedding_flags": metrics.fsType if metrics else None,
+        "os2_version": metrics.version if metrics else None,
     }
 
 

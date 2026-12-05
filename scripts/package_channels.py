@@ -1,4 +1,4 @@
-"""Build offline install packages for Codex and WorkBuddy from the project tree."""
+"""Build offline install packages for Codex, CodeBuddy and WorkBuddy."""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path("skills/audit-project-ip")
+CODEBUDDY_MANIFEST = ".codebuddy-plugin/plugin.json"
 SLUG = "aikjx-ip-compliance"
 LAUNCHER = b"from ipguard.__main__ import cli\n\nif __name__ == '__main__':\n    raise SystemExit(cli())\n"
 WORKBUDDY_INSTRUCTIONS = (
@@ -47,16 +48,27 @@ def package(output):
     runtime_version = re.fullmatch(r'VERSION = "([^"]+)"\s*', (ROOT / "ipguard/__init__.py").read_text(encoding="utf-8"))
     if not re.fullmatch(r"\d+\.\d+\.\d+", version) or not runtime_version or runtime_version[1] != version:
         raise ValueError("插件与运行时版本必须一致")
+    codebuddy_data = (ROOT / CODEBUDDY_MANIFEST).read_bytes()
+    codebuddy_manifest = json.loads(codebuddy_data)
+    if any(codebuddy_manifest[key] != manifest[key] for key in ("name", "version")):
+        raise ValueError("CodeBuddy 插件名称和版本必须与通用插件清单一致")
+
     output.mkdir(parents=True, exist_ok=True)
-    local_paths = ("LICENSE", "plugin.json", "mcp.json", "mcp_server.py", (SKILL / "SKILL.md").as_posix(),
-                   (SKILL / "agents/openai.yaml").as_posix())
+    local_paths = ("LICENSE", "mcp.json", "mcp_server.py", (SKILL / "SKILL.md").as_posix())
     engine = engine_files()
-    codex = {path: (ROOT / path).read_bytes() for path in local_paths}
-    codex.update(engine)
+    plugin_files = {path: (ROOT / path).read_bytes() for path in local_paths}
+    plugin_files.update(engine)
+    codex_fields = ("plugin.json", (SKILL / "agents/openai.yaml").as_posix())
+    codex = {**plugin_files, **{path: (ROOT / path).read_bytes() for path in codex_fields}}
     codex_zip = output / f"ip-compliance-codex-{version}.zip"
+    codebuddy = {**plugin_files, CODEBUDDY_MANIFEST: codebuddy_data,
+                 "README.md": (ROOT / "docs/PLUGIN.md").read_bytes(),
+                 "docs/FONT-BUSINESS.md": (ROOT / "docs/FONT-BUSINESS.md").read_bytes(),
+                 "requirements-optional.txt": (ROOT / "requirements-optional.txt").read_bytes()}
+    codebuddy_zip = output / f"ip-compliance-codebuddy-plugin-{version}.zip"
 
     skill_text = (ROOT / SKILL / "SKILL.md").read_text(encoding="utf-8")
-    workbuddy = {"SKILL.md": (skill_text + WORKBUDDY_INSTRUCTIONS).encode("utf-8"), "LICENSE": codex["LICENSE"],
+    workbuddy = {"SKILL.md": (skill_text + WORKBUDDY_INSTRUCTIONS).encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
                  "engine/run.py": LAUNCHER}
     workbuddy.update(("engine/" + path, data) for path, data in engine.items())
     workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
@@ -82,7 +94,18 @@ def package(output):
             os.replace(staged, folder)
     zip_write(codex_zip, codex)
     zip_write(workbuddy_zip, workbuddy)
-    return codex_zip, workbuddy_zip, folder
+    zip_write(codebuddy_zip, codebuddy)
+    local_paths = ("README.md", "README.zh-CN.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
+                   "requirements-optional.txt", "start.bat", "start.sh", "docs/ADOPTION.md",
+                   "docs/COVERAGE.md", "docs/ENTERPRISE.md", "docs/FONT-BUSINESS.md", "docs/GROWTH.md", "docs/MODEL-INTEGRATION.md",
+                   "docs/PLUGIN.md", "examples/release-sample/art/demo-logo.svg",
+                   "examples/release-sample/docs/architecture.md", "examples/release-sample/package.json",
+                   "examples/release-sample/package-lock.json")
+    local = {path: (ROOT / path).read_bytes() for path in local_paths}
+    local.update(engine)
+    local_zip = output / f"ip-compliance-local-{version}.zip"
+    zip_write(local_zip, local)
+    return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip
 
 
 def main():

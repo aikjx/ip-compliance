@@ -2,6 +2,7 @@ import unittest
 
 from ipguard.inventory import components, import_inventory
 from ipguard.licenses import Context, evaluate
+from ipguard.spdx_catalog import EXCEPTION_IDS, LICENSE_IDS
 
 
 class LicenseTests(unittest.TestCase):
@@ -38,6 +39,21 @@ class LicenseTests(unittest.TestCase):
     def test_unknown_is_never_implicitly_allowed(self):
         for expression in ("Not-A-Real-License", "LicenseRef-Custom", "NOASSERTION", "NONE"):
             self.assertEqual(evaluate(expression, Context())[0].severity, "review")
+
+    def test_spdx_catalog_canonicalizes_without_granting_permission(self):
+        self.assertEqual((len(LICENSE_IDS), len(EXCEPTION_IDS)), (721, 72))
+        decision, branch = evaluate("3d-slicer-1.0", Context())
+        self.assertEqual((decision.code, decision.severity, branch), ("LICENSE_LISTED_REVIEW", "review", "3D-Slicer-1.0"))
+        self.assertTrue(decision.source.endswith("/3D-Slicer-1.0.html"))
+        self.assertEqual(evaluate("gpl-3.0-only", Context())[0].code, "COPYLEFT")
+        self.assertEqual(evaluate("CC-BY-ND-ND-4.0", Context())[0].code, "LICENSE_UNKNOWN")
+
+    def test_unknown_exception_preserves_risk_and_reports_missing_evidence(self):
+        decision, branch = evaluate("gpl-2.0-only WITH classpath-exception-2.0", Context())
+        self.assertEqual(decision.severity, "high")
+        self.assertEqual(branch, "GPL-2.0-only WITH Classpath-exception-2.0")
+        decision, _ = evaluate("GPL-2.0-only WITH Unlisted-exception", Context())
+        self.assertEqual((decision.code, decision.severity), ("LICENSE_EXCEPTION_UNKNOWN", "high"))
 
 
 class InventoryTests(unittest.TestCase):

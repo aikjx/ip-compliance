@@ -3,6 +3,8 @@
 import re
 from dataclasses import dataclass
 
+from .spdx_catalog import EXCEPTION_IDS, LICENSE_IDS
+
 SPDX = "https://spdx.org/licenses/"
 GNU = "https://www.gnu.org/licenses/gpl-faq.html"
 CC = "https://creativecommons.org/cc-licenses/"
@@ -38,8 +40,15 @@ class Decision:
 LEVEL = {"info": 0, "notice": 1, "review": 2, "high": 3, "block": 4}
 
 
+def canonical_license(identifier):
+    canonical = LICENSE_IDS.get(identifier.lower(), identifier)
+    if canonical.endswith("+"):
+        canonical = LICENSE_IDS.get(canonical[:-1].lower(), canonical[:-1]) + "+"
+    return ALIASES.get(canonical, canonical)
+
+
 def atom(identifier, context):
-    normalized = ALIASES.get(identifier, identifier)
+    normalized = canonical_license(identifier)
     if normalized == "UNLICENSED":
         return Decision("high", "NO_PUBLIC_GRANT", "确认组件是自有代码还是第三方材料。第三方材料须提供合同授权或替换。", SPDX)
     if normalized in {"NONE", "NOASSERTION"}:
@@ -48,7 +57,7 @@ def atom(identifier, context):
         if normalized.startswith("OFL-"):
             return Decision("notice", "LICENSE_OBLIGATION", "随字体保留许可和版权声明。核对保留字体名称、修改和单独销售条款。", OFL)
         return Decision("notice", "LICENSE_OBLIGATION", "核对该版本的实际许可证，交付时按条款保留版权、许可和适用的 NOTICE。", SPDX)
-    if re.fullmatch(r"CC-BY(?:-(?:NC|ND|SA)){0,2}-[1-4]\.0(?:-[A-Za-z-]+)?", normalized):
+    if normalized.lower() in LICENSE_IDS and re.fullmatch(r"CC-BY(?:-(?:NC|ND|SA)){0,2}-[1-4]\.0(?:-[A-Za-z-]+)?", normalized):
         parts = normalized.split("-")
         if "NC" in parts and context.commercial:
             return Decision("block", "NONCOMMERCIAL", "停止商业交付，获取覆盖该用途的书面授权，或改用具有明确商业授权的素材。", CC)
@@ -68,6 +77,9 @@ def atom(identifier, context):
     if normalized in {"BUSL-1.1", "SSPL-1.0", "ELv2", "PolyForm-Noncommercial-1.0.0", "PolyForm-Small-Business-1.0.0", "Elastic-2.0", "FSL-1.1-MIT", "FSL-1.1-Apache-2.0"}:
         severity = "block" if normalized == "PolyForm-Noncommercial-1.0.0" and context.commercial else "high"
         return Decision(severity, "SOURCE_AVAILABLE", "逐版本核对生产、托管、竞争用途、额外使用授权或转许可日期。取得书面批准或替换。", SPDX)
+    if normalized.lower() in LICENSE_IDS:
+        return Decision("review", "LICENSE_LISTED_REVIEW", "SPDX 名录中可定位该许可证。核对交付版本的原始文本和适用条款。",
+                        SPDX + normalized + ".html")
     return Decision("review", "LICENSE_UNKNOWN", "从该版本的权威发布物取得完整条款。自定义许可、模型限制或许可证例外需人工复核。", SPDX)
 
 
@@ -90,6 +102,7 @@ def evaluate(expression, context):
             return result, end + 1
         if token in {"AND", "OR", "WITH", ")"}:
             raise ValueError
+        token = canonical_license(token)
         result = (atom(token, context), token)
         end = index + 1
         if tokens[end:end + 1] == ["WITH"]:
@@ -97,9 +110,15 @@ def evaluate(expression, context):
             if exception in {"(", ")", "AND", "OR", "WITH"}:
                 raise ValueError
             decision = result[0]
-            result = (Decision(max("review", decision.severity, key=LEVEL.get), decision.code,
-                               "核对例外的适用范围。" + decision.advice,
-                               "https://spdx.org/licenses/exceptions-index.html"), token + " WITH " + exception)
+            canonical_exception = EXCEPTION_IDS.get(exception.lower())
+            severity = max("review", decision.severity, key=LEVEL.get)
+            if canonical_exception:
+                decision = Decision(severity, decision.code, "核对例外的适用范围。" + decision.advice,
+                                    SPDX + canonical_exception + ".html")
+            else:
+                decision = Decision(severity, "LICENSE_EXCEPTION_UNKNOWN", "许可例外未匹配内置名录。核对原始条款。" + decision.advice,
+                                    SPDX + "exceptions-index.html")
+            result = (decision, token + " WITH " + (canonical_exception or exception))
             end += 2
         return result, end
 
