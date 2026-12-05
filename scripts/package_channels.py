@@ -63,6 +63,7 @@ def package(output):
     codex_zip = output / f"ip-compliance-codex-{version}.zip"
     codebuddy = {**plugin_files, CODEBUDDY_MANIFEST: codebuddy_data,
                  "README.md": (ROOT / "docs/PLUGIN.md").read_bytes(),
+                 "docs/FONT-BUSINESS.md": (ROOT / "docs/FONT-BUSINESS.md").read_bytes(),
                  "requirements-optional.txt": (ROOT / "requirements-optional.txt").read_bytes()}
     codebuddy_zip = output / f"ip-compliance-codebuddy-plugin-{version}.zip"
 
@@ -96,7 +97,7 @@ def package(output):
     zip_write(codebuddy_zip, codebuddy)
     local_paths = ("README.md", "README.zh-CN.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
                    "requirements-optional.txt", "start.bat", "start.sh", "docs/ADOPTION.md",
-                   "docs/COVERAGE.md", "docs/ENTERPRISE.md", "docs/GROWTH.md", "docs/MODEL-INTEGRATION.md",
+                   "docs/COVERAGE.md", "docs/ENTERPRISE.md", "docs/FONT-BUSINESS.md", "docs/GROWTH.md", "docs/MODEL-INTEGRATION.md",
                    "docs/PLUGIN.md", "examples/release-sample/art/demo-logo.svg",
                    "examples/release-sample/docs/architecture.md", "examples/release-sample/package.json",
                    "examples/release-sample/package-lock.json")

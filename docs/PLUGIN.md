@@ -4,10 +4,10 @@
 
 | 入口 | 选择的文件 |
 | --- | --- |
-| 独立本地工作台和 CLI | `ip-compliance-local-1.2.0.zip` |
-| CodeBuddy 或 WorkBuddy 的插件导入 | `ip-compliance-codebuddy-plugin-1.2.0.zip` |
-| WorkBuddy 的独立技能上传 | `ip-compliance-workbuddy-1.2.0.zip` |
-| Codex 本地插件 | `ip-compliance-codex-1.2.0.zip` |
+| 独立本地工作台和 CLI | `ip-compliance-local-1.3.0.zip` |
+| CodeBuddy 或 WorkBuddy 的插件导入 | `ip-compliance-codebuddy-plugin-1.3.0.zip` |
+| WorkBuddy 的独立技能上传 | `ip-compliance-workbuddy-1.3.0.zip` |
+| Codex 本地插件 | `ip-compliance-codex-1.3.0.zip` |
 
 如果插件入口要求目录，请解压插件包并选择直接包含 `.codebuddy-plugin` 的目录。该目录内的清单是 `.codebuddy-plugin/plugin.json`。技能包适用于独立技能上传入口。 [CodeBuddy 插件规范](https://www.codebuddy.cn/docs/cli/plugins) · [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
 
@@ -30,10 +30,10 @@ python -m ipguard scan 'D:/audit/projects/my-app'
 
 | Import surface | Bundle |
 | --- | --- |
-| Standalone local workbench and CLI | `ip-compliance-local-1.2.0.zip` |
-| CodeBuddy or WorkBuddy plugin importer | `ip-compliance-codebuddy-plugin-1.2.0.zip` |
-| WorkBuddy standalone skill uploader | `ip-compliance-workbuddy-1.2.0.zip` |
-| Codex local plugin | `ip-compliance-codex-1.2.0.zip` |
+| Standalone local workbench and CLI | `ip-compliance-local-1.3.0.zip` |
+| CodeBuddy or WorkBuddy plugin importer | `ip-compliance-codebuddy-plugin-1.3.0.zip` |
+| WorkBuddy standalone skill uploader | `ip-compliance-workbuddy-1.3.0.zip` |
+| Codex local plugin | `ip-compliance-codex-1.3.0.zip` |
 
 If the importer asks for a directory, extract the plugin ZIP and select the folder directly containing `.codebuddy-plugin/plugin.json`. The manifest, `mcp.json`, and `skills/` are packaged for the plugin importer. [CodeBuddy plugin reference](https://www.codebuddy.cn/docs/cli/plugins-reference)
 
@@ -47,3 +47,5 @@ python3 -m ipguard scan /path/to/authorized/projects/my-app
 Call `scan_project` with a relative path beneath the scan root. Set `IPGUARD_MCP_EVIDENCE_ROOT` for optional SBOM inputs and `IPGUARD_MCP_REPORT_DIR` to an existing directory outside the scan root to enable MCP report export. The CLI writes a report when a release gate blocks, and returns exit code `1`.
 
 Install the bundled `requirements-optional.txt` for font metadata, image matching, or TOML parsing before Python 3.11. The core scans locally without an account. Review [the coverage matrix](https://github.com/aikjx/ip-compliance/blob/main/docs/COVERAGE.md) before using findings in a release decision.
+
+The CodeBuddy and standalone archives include `docs/FONT-BUSINESS.md` for font evidence, commercial terms and copyright review. CodeBuddy 插件包和独立版均随附字体与商务合规手册。

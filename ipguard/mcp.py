@@ -188,7 +188,8 @@ class AuditTools:
         if len(self.runs) > KEEP_RUNS:
             self.runs.popitem(last=False)
         return {"run_id": run_id, **{key: report[key] for key in (
-            "project", "context", "counts", "gate", "summary", "coverage", "component_records", "market_links", "standards")}}
+            "project", "context", "counts", "gate", "summary", "coverage", "component_records", "market_links",
+            "standards", "commercial_review")}}
 
 
 def finding_summary(row):

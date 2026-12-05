@@ -23,6 +23,8 @@ The enterprise profile requires a qualifying, explicitly imported build SBOM. It
 
 Run Syft on the delivered artifact to generate a build SBOM. Import a ScanCode report for deeper file-level license detection. A local reference library can add matches for approved code and image samples. Trademark, patent, and rights ownership findings require human review.
 
+For font family discovery, document embedding, and commercial terms review, see the [font and commercial compliance guide](docs/FONT-BUSINESS.md).
+
 For font metadata, perceptual image matching, or TOML support on Python versions before 3.11, install the optional packages with `python -m pip install -r requirements-optional.txt`.
 
 ## Plugins and integrations

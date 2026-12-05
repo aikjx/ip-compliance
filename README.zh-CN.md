@@ -64,6 +64,8 @@ python -m unittest discover -s tests -v
 
 查看[中英文覆盖矩阵](docs/COVERAGE.md)了解离线识别库、证据与人工复核要求。[贡献指南](CONTRIBUTING.md)列出了可扩展的测试和适配器。
 
+字体族名、嵌入授权及商务条款的自动发现和整改方式见[字体与商务合规手册](docs/FONT-BUSINESS.md)。
+
 ## 许可证
 
 本项目代码按 [MIT 许可证](LICENSE) 发布。内置 SPDX 名录保留[第三方来源及条款](ipguard/spdx_catalog.py)。演示使用合成数据，示例许可标记用于触发测试场景。

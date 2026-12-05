@@ -45,18 +45,18 @@ python scripts/package_channels.py
 
 | 输出 | 使用方式 |
 | --- | --- |
-| ip-compliance-local-1.2.0.zip | 解压后运行本地工作台或 CLI，包含双语说明与演示样本 |
-| ip-compliance-codex-1.2.0.zip | Codex／ChatGPT 本地 MCP 插件包，包括清单、MCP 服务、Skill 和引擎 |
-| ip-compliance-codebuddy-plugin-1.2.0.zip | CodeBuddy／WorkBuddy 插件导入包，根目录含 `.codebuddy-plugin/plugin.json`、`mcp.json` 和 `skills/` |
-| ip-compliance-workbuddy-1.2.0.zip | WorkBuddy 的技能上传包，包括离线引擎和启动说明 |
-| aikjx-ip-compliance-1.2.0 | 带 SkillHub 发布元数据的目录，可用于免费技能投稿 |
+| ip-compliance-local-1.3.0.zip | 解压后运行本地工作台或 CLI，包含双语说明与演示样本 |
+| ip-compliance-codex-1.3.0.zip | Codex／ChatGPT 本地 MCP 插件包，包括清单、MCP 服务、Skill 和引擎 |
+| ip-compliance-codebuddy-plugin-1.3.0.zip | CodeBuddy／WorkBuddy 插件导入包，根目录含 `.codebuddy-plugin/plugin.json`、`mcp.json` 和 `skills/` |
+| ip-compliance-workbuddy-1.3.0.zip | WorkBuddy 的技能上传包，包括离线引擎和启动说明 |
+| aikjx-ip-compliance-1.3.0 | 带 SkillHub 发布元数据的目录，可用于免费技能投稿 |
 
 Codex 公开目录要求开发者或企业验证。本地 stdio MCP 的公开投稿另需 OpenAI 批准，远端 MCP 投稿使用稳定 HTTPS 域名。现有本地包可以配合授权工作目录试用。平台审核和实际公开状态以发布后台为准。[OpenAI 投稿](https://developers.openai.com/plugins/deploy/submission) · [桌面插件资格](https://developers.openai.com/plugins/deploy/desktop-only)
 
-仓库提供 Codex 自定义目录 `aikjx-tools`。源代码可先在本机通过 `codex plugin marketplace add .` 加入目录。GitHub 同步 `v1.2.0` 后，可以用下面两条命令安装仓库版。扫描前按[大模型接入说明](MODEL-INTEGRATION.md)配置授权目录。[Codex 自定义目录](https://developers.openai.com/plugins/build/plugins)
+仓库提供 Codex 自定义目录 `aikjx-tools`。源代码可先在本机通过 `codex plugin marketplace add .` 加入目录。GitHub 同步 `v1.3.0` 后，可以用下面两条命令安装仓库版。扫描前按[大模型接入说明](MODEL-INTEGRATION.md)配置授权目录。[Codex 自定义目录](https://developers.openai.com/plugins/build/plugins)
 
 ~~~powershell
-codex plugin marketplace add aikjx/ip-compliance --ref v1.2.0
+codex plugin marketplace add aikjx/ip-compliance --ref v1.3.0
 codex plugin add ip-compliance@aikjx-tools
 ~~~
 
@@ -65,8 +65,8 @@ CodeBuddy 插件与 WorkBuddy 独立技能的安装步骤见[中英文安装说�
 免费技能投稿使用支持 publish 的发行版 CLI，按平台流程完成实名和工具登录，再提交以下目录。首次提交和后续版本均应核对审核状态。[SkillHub 发布规范](https://skillhub.cn/tutorials)
 
 ~~~powershell
-skillhub publish .\dist\aikjx-ip-compliance-1.2.0 --dry-run
-skillhub publish .\dist\aikjx-ip-compliance-1.2.0 --changelog "扩充 SPDX 识别库及中英文使用说明"
+skillhub publish .\dist\aikjx-ip-compliance-1.3.0 --dry-run
+skillhub publish .\dist\aikjx-ip-compliance-1.3.0 --changelog "扩充 SPDX 识别库及中英文使用说明"
 ~~~
 
 ## 10 元一次的产品结构
