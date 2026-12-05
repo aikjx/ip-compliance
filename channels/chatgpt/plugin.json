@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ipguard-report-review",
+  "version": "1.0.0",
+  "description": "Review a supplied IPGuard scan report, triage findings, and outline evidence and remediation for a release review.",
+  "license": "MIT",
+  "homepage": "https://github.com/aikjx/ip-compliance",
+  "keywords": ["license compliance", "SBOM", "release review"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "IPGuard Report Review",
+        "shortDescription": "Triage IPGuard report findings",
+        "longDescription": "Review an uploaded IPGuard scan report before a software release. Identify release blockers, locate the supplied evidence, and prioritize remediation for licenses, fonts, and other IP findings. Designed for developers and release reviewers working from an existing scan report.",
+        "developerName": "aikjx",
+        "category": "Developer Tools",
+        "supportURL": "https://github.com/aikjx/ip-compliance/issues",
+        "defaultPrompt": [
+          "Summarize the release blockers and evidence gaps in my IPGuard report.",
+          "整理这份 IPGuard 报告里的商用字体证据和整改建议。"
+        ],
+        "logo": "./assets/ipguard.png",
+        "composerIcon": "./assets/ipguard.png"
+      },
+      "publication": {
+        "release_notes": "Initial report review workflow for user-supplied IPGuard scan results.",
+        "translations": {
+          "zh-CN": {
+            "subtitle": "项目商用授权与版权报告复核",
+            "description": "上传 IPGuard 本地扫描报告，核对发布阻断项、字体和第三方依赖的授权证据，按优先级列出整改动作与复核角色。"
+          }
+        }
+      }
+    }
+  }
+}

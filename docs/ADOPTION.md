@@ -78,3 +78,15 @@ skillhub publish .\dist\aikjx-ip-compliance-1.3.0 --changelog "扩充 SPDX 识�
 - **服务端履约**按项目版本创建唯一订单和审计工作单，固定价格、币种、租户、清单摘要与规则版本。服务端验签或查单成功后，在同一事务内确认支付和登记待交付事项。重复回调、运行重试、再次下载复用同一订单。模型的自然语言反馈不作为支付凭据。[微信支付开发指引](https://pay.wechatpay.cn/doc/v3/merchant/4035576716) · [支付结果与发货](https://pay.wechatpay.cn/doc/v3/merchant/4035576771)
 
 上架前应实测授权范围、重复支付回调、金额不匹配、报告可交付性、退款路径及租户隔离。当前没有接入真实支付、创建收费订单或提交收费版本。
+
+## ChatGPT 上架与美元定价
+
+ChatGPT 和 Codex 使用 OpenAI 插件目录。当前公开目录仅开放实体商品交易，数字扫描、报告、订阅和额度受限。独立站的收费应在独立站完成，插件内的搜索、报告及整改建议可作为可单独使用的功能提供。插件界面和对话流程不接入数字报告付款或导购。[OpenAI 插件商业规则](https://developers.openai.com/plugins/plugin-guidelines)
+
+| 发布形态 | IPGuard 的交付方式 | 提交前核对 |
+| --- | --- | --- |
+| ChatGPT 桌面插件 | 使用现有 Codex ZIP，扫描用户授权的本机目录 | OpenAI 须批准本地 MCP 投稿资格。验证开发者身份和组织的应用管理写入权限，实测桌面安装、扫描、拒绝越权路径和报告导出 |
+| ChatGPT 远端插件 | 如需网页端自动审查，部署可公开访问的 HTTPS MCP，并明确接收的用户输入 | 验证域名和开发者身份，准备隐私政策、服务条款、支持入口和审查用例 |
+| 独立报告服务 | 备选价 USD 1.00 对应一次成功交付的报告 | 需确定收款和运营主体。以 100 美分记录金额，核对幂等交付、失败处置、重试下载和退款 |
+
+插件包、提交身份及连接方式符合要求后，由发布后台发起审核。现有 v1.3.0 ZIP 的连接方式为本地 stdio。[正式投稿](https://developers.openai.com/plugins/deploy/submission) · [桌面插件资格](https://developers.openai.com/plugins/deploy/desktop-only) · [远端 MCP 审核](https://developers.openai.com/plugins/deploy/app-review)
