@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPGuard · 发布审查报告</title>
+  <link rel="stylesheet" href="/shop.css">
+  <script src="/shop.js" defer></script>
+</head>
+<body>
+  <header><div class="brand"><span aria-hidden="true">IP</span> IPGuard</div></header>
+  <main>
+    <section>
+      <h1>发布审查报告</h1>
+      <p>将 IPGuard 扫描结果整理为按风险排序的报告。包含证据位置、整改动作和复核角色。</p>
+      <p class="muted">Upload an IPGuard scan report to receive a downloadable release brief.</p>
+    </section>
+    <section class="card" aria-label="报告订单">
+      <div class="price"><strong>$1.00</strong><span>美元 / 每份报告</span></div>
+      <form id="order">
+        <label for="report">选择 IPGuard 的 report.json</label>
+        <input id="report" type="file" accept=".json,application/json" required aria-describedby="file-help">
+        <p id="file-help" class="muted">最多 2 MiB。请先脱敏，仅提交你有权提供的报告。</p>
+        <p class="muted">报告内容用于交付下载，下载有效期 7 天。</p>
+        <button type="submit" id="submit">前往支付 · $1.00</button>
+      </form>
+      <section id="receipt" hidden>
+        <h2>订单状态</h2>
+        <p class="muted">请保存本页地址，以便再次下载报告。</p>
+        <a id="download" class="button" hidden>下载报告</a>
+        <a id="resume" class="button secondary" hidden>返回支付</a>
+        <button type="button" class="secondary" id="refresh">查询状态</button>
+        <a href="/">创建新订单</a>
+      </section>
+      <p id="message" role="status" aria-live="polite" class="message" hidden></p>
+    </section>
+  </main>
+</body>
+</html>
