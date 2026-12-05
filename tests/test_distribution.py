@@ -65,6 +65,36 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("SKILL.md", archive.namelist())
                 self.assertIn("engine/run.py", archive.namelist())
 
+    def test_workbuddy_market_skill_has_listing_metadata_and_runs_offline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            package(output)
+            installed = output / "WorkBuddy market"
+            with ZipFile(output / f"ip-compliance-workbuddy-market-{VERSION}.zip") as archive:
+                self.assertIsNone(archive.testzip())
+                self.assertEqual({path.split("/")[0] for path in archive.namelist()}, {"audit-project-ip"})
+                skill = archive.read("audit-project-ip/SKILL.md").decode("utf-8")
+                _, header, instructions = skill.split("---", 2)
+                fields = dict(line.split(": ", 1) for line in header.strip().splitlines())
+                for key in ("name", "description", "display_name", "display_name_en",
+                            "description_zh", "description_en", "version", "author"):
+                    self.assertTrue(fields[key])
+                self.assertEqual(fields["name"], "audit-project-ip")
+                self.assertEqual(json.loads(fields["version"]), VERSION)
+                self.assertIn("python scripts/run.py scan", instructions)
+                archive.extractall(installed)
+
+            sample = Path(__file__).resolve().parents[1] / "examples/release-sample"
+            report_dir = output / "market-reports"
+            result = subprocess.run([
+                sys.executable, "scripts/run.py", "scan", str(sample), "--out", str(report_dir),
+            ], cwd=installed / "audit-project-ip", env={**os.environ, "PYTHONUTF8": "1"},
+                capture_output=True, encoding="utf-8", timeout=30)
+            self.assertEqual(result.returncode, 1, (result.stdout, result.stderr))
+            report = json.loads(next(report_dir.rglob("report.json")).read_text(encoding="utf-8"))
+            self.assertTrue(report["gate"]["blocked"])
+            self.assertEqual(report["scanner_version"], VERSION)
+
     def test_local_zip_runs_sample_without_host_application(self):
         with tempfile.TemporaryDirectory() as temp:
             area = Path(temp)

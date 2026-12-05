@@ -15,10 +15,18 @@ SLUG = "aikjx-ip-compliance"
 LAUNCHER = b"from ipguard.__main__ import cli\n\nif __name__ == '__main__':\n    raise SystemExit(cli())\n"
 WORKBUDDY_INSTRUCTIONS = (
     "\n## WorkBuddy 离线运行\n\n"
-    "从当前技能安装目录运行 python engine/run.py scan <授权项目目录>。企业发布扫描请使用 "
+    "从当前技能安装目录运行 python {entrypoint} scan <授权项目目录>。企业发布扫描请使用 "
     "--standards-profile enterprise --sbom <受控构建SBOM>。已安装 MCP 时可直接调用其工具。"
     "本技能在本机读取授权路径并生成证据报告。\n"
 )
+WORKBUDDY_MARKET_FIELDS = {
+    "display_name": "IPGuard 项目知识产权预检",
+    "display_name_en": "IPGuard Project IP Review",
+    "description_zh": "离线排查项目中的第三方依赖、字体、图片等资产的商用授权线索，列出证据与整改建议。",
+    "description_en": "Scan a local project for dependency licenses, font rights, and other IP risks. Locate evidence and prioritize remediation.",
+    "examples_zh": ["预检当前项目的字体与依赖授权，列出发布前需要整改的事项。"],
+    "examples_en": ["Review this project's font and dependency licenses before release and prioritize fixes."],
+}
 
 
 def zip_write(out, items):
@@ -68,7 +76,8 @@ def package(output):
     codebuddy_zip = output / f"ip-compliance-codebuddy-plugin-{version}.zip"
 
     skill_text = (ROOT / SKILL / "SKILL.md").read_text(encoding="utf-8")
-    workbuddy = {"SKILL.md": (skill_text + WORKBUDDY_INSTRUCTIONS).encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
+    client_instructions = WORKBUDDY_INSTRUCTIONS.format(entrypoint="engine/run.py")
+    workbuddy = {"SKILL.md": (skill_text + client_instructions).encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
                  "engine/run.py": LAUNCHER}
     workbuddy.update(("engine/" + path, data) for path, data in engine.items())
     workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
@@ -76,9 +85,20 @@ def package(output):
     if not skill_text.startswith("---\n") or "\n---\n" not in skill_text[4:]:
         raise ValueError("通用 Skill 缺少有效的 frontmatter")
     header, body = skill_text[4:].split("\n---\n", maxsplit=1)
+    market_fields = {**WORKBUDDY_MARKET_FIELDS, "version": version, "author": codebuddy_manifest["author"]["name"]}
+    market_metadata = "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}"
+                                 for key, value in market_fields.items())
+    market_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body
+                    + WORKBUDDY_INSTRUCTIONS.format(entrypoint="scripts/run.py"))
+    market_files = {"SKILL.md": market_skill.encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
+                    "scripts/run.py": LAUNCHER}
+    market_files.update(("scripts/" + path, data) for path, data in engine.items())
+    market_zip = output / f"ip-compliance-workbuddy-market-{version}.zip"
+    zip_write(market_zip, {f"{SKILL.name}/{path}": data for path, data in market_files.items()})
+
     metadata = f"slug: {SLUG}\ndisplayName: 项目知识产权预检\nversion: {version}\nsummary: 本地扫描商用授权与项目标准证据\nlicense: MIT\n"
     publisher = dict(workbuddy)
-    publisher["SKILL.md"] = ("---\n" + metadata + header + "\n---\n" + body + WORKBUDDY_INSTRUCTIONS).encode("utf-8")
+    publisher["SKILL.md"] = ("---\n" + metadata + header + "\n---\n" + body + client_instructions).encode("utf-8")
     folder = output / f"{SLUG}-{version}"
     if folder.exists():
         existing = {path.relative_to(folder).as_posix(): path.read_bytes() for path in folder.rglob("*") if path.is_file()}
@@ -105,7 +125,7 @@ def package(output):
     local.update(engine)
     local_zip = output / f"ip-compliance-local-{version}.zip"
     zip_write(local_zip, local)
-    return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip
+    return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip, market_zip
 
 
 def main():
