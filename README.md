@@ -33,10 +33,17 @@ Run `python scripts/package_channels.py` from a repository checkout to build the
 
 The MCP server restricts scans to an operator-configured root. The CLI and local workbench scan without a model. Optional model review is configured separately. [Model integration](docs/MODEL-INTEGRATION.md) · [Enterprise rollout](docs/ADOPTION.md)
 
+<<<<<<< HEAD
 Run `python scripts/package_public.py` for the free ChatGPT report-review submission bundle and the standalone report site. [ChatGPT submission and report-site deployment](docs/CHATGPT-AND-SHOP.md)
 
 ## Contribute
 
 Run `python -m unittest discover -s tests -v`. Useful contributions include reproducible detection fixtures, ecosystem adapters, and documentation in either language. [Contribution guide](CONTRIBUTING.md) · [Adoption roadmap](docs/GROWTH.md)
 
+=======
+## Contribute
+
+Run `python -m unittest discover -s tests -v`. Useful contributions include reproducible detection fixtures, ecosystem adapters, and documentation in either language. [Contribution guide](CONTRIBUTING.md) · [Adoption roadmap](docs/GROWTH.md)
+
+>>>>>>> ebf567e3c272b5dee9bae3515cd22c00df62038c
 The project is licensed under [MIT](LICENSE). The bundled [identifier catalog](ipguard/spdx_catalog.py) carries its upstream notices.

@@ -49,8 +49,11 @@ python scripts/package_channels.py
 | ip-compliance-codex-1.3.0.zip | Codex／ChatGPT 本地 MCP 插件包，包括清单、MCP 服务、Skill 和引擎 |
 | ip-compliance-codebuddy-plugin-1.3.0.zip | CodeBuddy／WorkBuddy 插件导入包，根目录含 `.codebuddy-plugin/plugin.json`、`mcp.json` 和 `skills/` |
 | ip-compliance-workbuddy-1.3.0.zip | WorkBuddy 的技能上传包，包括离线引擎和启动说明 |
+<<<<<<< HEAD
 | ip-compliance-workbuddy-market-1.3.0.zip | WorkBuddy 开放平台投稿包，包含中英文展示字段及可执行脚本 |
 | ip-compliance-workbuddy-expert-1.3.0.zip | WorkBuddy「配置专家」投稿包，包含专家清单、Agent、头像及技能 |
+=======
+>>>>>>> ebf567e3c272b5dee9bae3515cd22c00df62038c
 | aikjx-ip-compliance-1.3.0 | 带 SkillHub 发布元数据的目录，可用于免费技能投稿 |
 
 Codex 公开目录要求开发者或企业验证。本地 stdio MCP 的公开投稿另需 OpenAI 批准，远端 MCP 投稿使用稳定 HTTPS 域名。现有本地包可以配合授权工作目录试用。平台审核和实际公开状态以发布后台为准。[OpenAI 投稿](https://developers.openai.com/plugins/deploy/submission) · [桌面插件资格](https://developers.openai.com/plugins/deploy/desktop-only)

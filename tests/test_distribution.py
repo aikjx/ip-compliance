@@ -1,6 +1,9 @@
 import json
 import os
+<<<<<<< HEAD
 import struct
+=======
+>>>>>>> ebf567e3c272b5dee9bae3515cd22c00df62038c
 import subprocess
 import sys
 import tempfile
@@ -66,6 +69,7 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("SKILL.md", archive.namelist())
                 self.assertIn("engine/run.py", archive.namelist())
 
+<<<<<<< HEAD
     def test_workbuddy_market_skill_has_listing_metadata_and_runs_offline(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)
@@ -133,6 +137,8 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(struct.unpack(">II", avatar[16:24]), (512, 512))
                 self.assertLessEqual(len(avatar), 500_000)
 
+=======
+>>>>>>> ebf567e3c272b5dee9bae3515cd22c00df62038c
     def test_local_zip_runs_sample_without_host_application(self):
         with tempfile.TemporaryDirectory() as temp:
             area = Path(temp)
