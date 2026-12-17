@@ -76,12 +76,8 @@ def package(output):
     codebuddy_zip = output / f"ip-compliance-codebuddy-plugin-{version}.zip"
 
     skill_text = (ROOT / SKILL / "SKILL.md").read_text(encoding="utf-8")
-<<<<<<< HEAD
     client_instructions = WORKBUDDY_INSTRUCTIONS.format(entrypoint="engine/run.py")
     workbuddy = {"SKILL.md": (skill_text + client_instructions).encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
-=======
-    workbuddy = {"SKILL.md": (skill_text + WORKBUDDY_INSTRUCTIONS).encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
->>>>>>> ebf567e3c272b5dee9bae3515cd22c00df62038c
                  "engine/run.py": LAUNCHER}
     workbuddy.update(("engine/" + path, data) for path, data in engine.items())
     workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
@@ -141,11 +137,7 @@ def package(output):
     local.update(engine)
     local_zip = output / f"ip-compliance-local-{version}.zip"
     zip_write(local_zip, local)
-<<<<<<< HEAD
     return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip, market_zip, expert_zip
-=======
-    return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip
->>>>>>> ebf567e3c272b5dee9bae3515cd22c00df62038c
 
 
 def main():
