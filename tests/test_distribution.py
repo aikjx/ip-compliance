@@ -150,7 +150,8 @@ class DistributionTests(unittest.TestCase):
                 self.assertLessEqual(len(avatar), 500_000)
 
     def test_skill_packages_have_required_frontmatter(self):
-        required = ("version", "display_name", "display_name_en", "description_zh", "description_en")
+        required = ("slug", "version", "displayName", "summary", "display_name", "display_name_en",
+                    "description_zh", "description_en")
 
         def frontmatter(text):
             _, block, _ = text.split("---", 2)

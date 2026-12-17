@@ -69,6 +69,12 @@ WORKBUDDY_MARKET_FIELDS = {
     "examples_zh": ["预检当前项目的字体与依赖授权，列出发布前需要整改的事项。"],
     "examples_en": ["Review this project's font and dependency licenses before release and prioritize fixes."],
 }
+SKILL_COMMON_FIELDS = {
+    "slug": SLUG,
+    **WORKBUDDY_MARKET_FIELDS,
+    "displayName": "IPGuard 项目知识产权预检",
+    "summary": "本地扫描商用授权与项目标准证据",
+}
 
 
 def zip_write(out, items):
@@ -134,7 +140,8 @@ def package(output):
     if not skill_text.startswith("---\n") or "\n---\n" not in skill_text[4:]:
         raise ValueError("通用 Skill 缺少有效的 frontmatter")
     header, body = skill_text[4:].split("\n---\n", maxsplit=1)
-    market_fields = {**WORKBUDDY_MARKET_FIELDS, "version": version, "author": codebuddy_manifest["author"]["name"]}
+    market_fields = {**SKILL_COMMON_FIELDS, "version": version, "author": codebuddy_manifest["author"]["name"],
+                     "license": "MIT"}
     market_metadata = "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}"
                                  for key, value in market_fields.items())
     launcher = build_launcher()
@@ -163,11 +170,8 @@ def package(output):
     expert_zip = output / f"ip-compliance-workbuddy-expert-{version}.zip"
     zip_write(expert_zip, expert)
 
-    publisher_fields = {"slug": SLUG, "summary": "本地扫描商用授权与项目标准证据", **market_fields, "license": "MIT"}
-    publisher_metadata = "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}"
-                                    for key, value in publisher_fields.items())
     publisher = dict(workbuddy)
-    publisher["SKILL.md"] = ("---\n" + header + "\n" + publisher_metadata + "\n---\n" + body
+    publisher["SKILL.md"] = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body
                              + client_instructions).encode("utf-8")
     folder = output / f"{SLUG}-{version}"
     if folder.exists():

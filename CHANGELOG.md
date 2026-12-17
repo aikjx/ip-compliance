@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.4.4 · 2026-12-17
+
+- 技能 frontmatter 同时兼容网页投稿与 SkillHub CLI 校验：补充 `slug`、`displayName`、`summary`，保留 `display_name`、`display_name_en`、`description_zh`、`description_en` 与 `version`。
+- 全部技能包统一使用同一套 frontmatter，修复上传解析失败。
+
 ## 1.4.3 · 2026-12-17
 
 - 补齐全部技能包 SKILL.md frontmatter 必填字段：`version`、`display_name`、`display_name_en`、`description_zh`、`description_en`。

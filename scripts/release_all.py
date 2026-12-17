@@ -115,7 +115,8 @@ def expected_artifacts(version):
     ]
 
 
-REQUIRED_SKILL_FIELDS = ("version", "display_name", "display_name_en", "description_zh", "description_en")
+REQUIRED_SKILL_FIELDS = ("slug", "version", "displayName", "summary", "display_name", "display_name_en",
+                         "description_zh", "description_en")
 SKILL_MEMBERS = {"workbuddy": "SKILL.md", "market": "audit-project-ip/SKILL.md",
                  "expert": "skills/audit-project-ip/SKILL.md"}
 
