@@ -1,6 +1,6 @@
 # IPGuard 发布与 AI 插件平台指南
 
-本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.7**。
+本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.8**。
 
 ## 平台总览
 
@@ -108,7 +108,9 @@ codex plugin add ip-compliance@aikjx-tools
 
 | 字段 | 内容 |
 | --- | --- |
-| 名称 | IPGuard Report Review |
+| 名称 | IPGuard Project IP Review |
+
+> 统一展示名：中文 `IPGuard 项目知识产权预检`；英文 `IPGuard Project IP Review`。技术标识（`ip-compliance`、`audit-project-ip`、`aikjx-ip-compliance`、`aikjx-ipguard-expert`、`ipguard-report-review`）保持不变以兼容命令与包名。
 | 描述 | 解读上传的 IPGuard 扫描报告，定位证据并列出发布整改优先级 |
 | 起始问题 | 帮我整理这份 IPGuard 报告里阻挡发布的发现和复核动作 |
 | 支持入口 | https://github.com/aikjx/ip-compliance/issues |

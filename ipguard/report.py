@@ -88,7 +88,7 @@ def html_text(report):
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>项目知识产权预检</title><style>
+<title>IPGuard 项目知识产权预检</title><style>
 :root {{ font: 15px/1.6 system-ui, sans-serif; color: #162529; background: #f2f5f3; }}
 body {{ max-width: 1000px; margin: auto; padding: 32px 24px; }}
 h1, h2, h3, p {{ margin: 0 0 8px; }}

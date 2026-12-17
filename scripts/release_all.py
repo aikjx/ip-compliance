@@ -338,7 +338,7 @@ def checklist_text(version, artifacts):
         "",
         "| 平台 | 上传文件 | 入口 | 字段/备注 |",
         "| --- | --- | --- | --- |",
-        "| OpenAI ChatGPT 插件（免费报告复核） | `%s` | https://developers.openai.com/plugins/deploy/submission | 名称 IPGuard Report Review；起始问题：帮我整理这份 IPGuard 报告里阻挡发布的发现和复核动作 |" % PUBLIC_BUNDLES[0],
+        "| OpenAI ChatGPT 插件（免费报告复核） | `%s` | https://developers.openai.com/plugins/deploy/submission | 名称 IPGuard Project IP Review；起始问题：帮我整理这份 IPGuard 报告里阻挡发布的发现和复核动作 |" % PUBLIC_BUNDLES[0],
         "| OpenAI Codex 本地 MCP 插件 | `ip-compliance-codex-%s.zip` | https://developers.openai.com/plugins/deploy/submission | 需已验证开发者身份及本地 MCP 投稿批准；连接方式 stdio |" % version,
         "| WorkBuddy 开放平台技能投稿 | `ip-compliance-workbuddy-market-%s.zip` | https://open.workbuddy.cn/docs/skill | SKILL.md 已内嵌中英文展示字段与版本 |" % version,
         "| WorkBuddy「配置专家」 | `ip-compliance-workbuddy-expert-%s.zip` | https://open.workbuddy.cn/docs/expert | 根目录含 `.codebuddy-plugin/plugin.json`、Agent 与头像 |" % version,

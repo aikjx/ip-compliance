@@ -9,7 +9,7 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "IPGuard Report Review",
+        "displayName": "IPGuard Project IP Review",
         "shortDescription": "Triage IPGuard report findings",
         "longDescription": "Review an uploaded IPGuard scan report before a software release. Identify release blockers, locate the supplied evidence, and prioritize remediation for licenses, fonts, and other IP findings. Designed for developers and release reviewers working from an existing scan report.",
         "developerName": "aikjx",

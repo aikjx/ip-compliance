@@ -8,7 +8,7 @@
 
 | 投稿字段 | 内容 |
 | --- | --- |
-| 名称 | IPGuard Report Review |
+| 名称 | IPGuard Project IP Review |
 | 描述 | 解读上传的 IPGuard 扫描报告，定位证据并列出发布整改优先级 |
 | 起始问题 | 帮我整理这份 IPGuard 报告里阻挡发布的发现和复核动作 |
 | 支持入口 | https://github.com/aikjx/ip-compliance/issues |
@@ -34,7 +34,7 @@
 
 ## English
 
-**ChatGPT plugin.** IPGuard Report Review summarizes release gates, license findings, evidence gaps, and follow-up actions from a supplied `report.json`. Run `python scripts/package_public.py` and upload `ipguard-chatgpt-free-1.0.0.zip` as a skills-only plugin with a verified developer identity. [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission)
+**ChatGPT plugin.** IPGuard Project IP Review summarizes release gates, license findings, evidence gaps, and follow-up actions from a supplied `report.json`. Run `python scripts/package_public.py` and upload `ipguard-chatgpt-free-1.0.0.zip` as a skills-only plugin with a verified developer identity. [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission)
 
 **Independent report site.** The customer uploads a local IPGuard `report.json` up to 2 MiB. The site validates the input and prepares a release review brief before opening a $1.00 USD Stripe Checkout session. Confirmed orders provide an HTML download for seven days. The standalone archive starts locally with `python report_shop.py`.
 

@@ -1,6 +1,8 @@
-# 项目知识产权预检
+# IPGuard 项目知识产权预检
 
 [English](README.md)
+
+> 统一名称：中文显示名 **IPGuard 项目知识产权预检**，英文显示名 **IPGuard Project IP Review**，品牌简称 **IPGuard**。仓库与技术标识保留 `ip-compliance`、`audit-project-ip`、`aikjx-ip-compliance` 以保持命令与链接兼容。
 
 离线扫描源代码或交付目录，生成带文件位置、证据、整改动作和处理角色的报告。适用于售前项目审查、商业交付验收、依赖升级和素材采购。大模型可选，用于整理复核步骤，发布结果由规则和受控审批计算。
 
