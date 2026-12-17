@@ -66,6 +66,8 @@ class DistributionTests(unittest.TestCase):
             with ZipFile(output / f"ip-compliance-workbuddy-{VERSION}.zip") as archive:
                 self.assertIn("SKILL.md", archive.namelist())
                 self.assertIn("engine/run.py", archive.namelist())
+                self.assertIn("LICENSE.md", archive.namelist())
+                self.assertNotIn("LICENSE", archive.namelist())
                 self.assertTrue(all(len(Path(name).parts) <= 2 for name in archive.namelist()))
                 archive.extractall(installed)
             sample = Path(__file__).resolve().parents[1] / "examples/release-sample"

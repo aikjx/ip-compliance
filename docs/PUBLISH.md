@@ -1,6 +1,6 @@
 # IPGuard 发布与 AI 插件平台指南
 
-本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.5**。
+本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.6**。
 
 ## 平台总览
 
@@ -24,11 +24,13 @@
 
 WorkBuddy 技能上传仅支持两级目录结构（根目录/二级目录/文件），因此技能包不保留嵌套的引擎目录：
 
-- 独立技能包：`SKILL.md`、`LICENSE`、`engine/run.py`。
-- 开放平台技能包：`audit-project-ip/SKILL.md`、`audit-project-ip/LICENSE`、`audit-project-ip/scripts/run.py`。
+- 独立技能包：`SKILL.md`、`LICENSE.md`、`engine/run.py`。
+- 开放平台技能包：`audit-project-ip/SKILL.md`、`audit-project-ip/LICENSE.md`、`audit-project-ip/scripts/run.py`。
 - 配置专家包内的技能同样只保留 `SKILL.md` 与 `scripts/run.py`。
 
 离线引擎以单文件启动器内嵌，首次运行自动解包到系统临时目录的 `ipguard-skill-<hash>` 缓存，后续运行直接复用；示例扫描与全部 CLI 子命令行为不变。
+
+许可证文件统一使用带扩展名的 `LICENSE.md`，避免平台校验拒绝无扩展名的 `LICENSE` 文件。代码按 MIT 许可开源，允许商业使用、修改、再分发与收费；随包保留 MIT 版权与许可声明即可，收费来自独立报告站服务与企业支持，不改变代码的开源授权。
 
 ## 一键发布
 

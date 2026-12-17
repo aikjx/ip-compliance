@@ -19,13 +19,15 @@ def main():
     plugin = output / "ipguard-chatgpt-free-1.0.0.zip"
     zip_write(plugin, {"plugin.json": (chatgpt / "plugin.json").read_bytes(),
                        skill: (chatgpt / skill).read_bytes(),
-                       icon: (chatgpt / icon).read_bytes(), "LICENSE": license_bytes})
+                       icon: (chatgpt / icon).read_bytes(), "LICENSE.md": license_bytes})
     print(plugin)
 
     shop = output / "ipguard-report-shop-1.0.0.zip"
     files = ("report_shop.py", "shop_web/index.html", "shop_web/shop.js", "shop_web/shop.css",
-             "docs/CHATGPT-AND-SHOP.md", "LICENSE")
-    zip_write(shop, {path: (ROOT / path).read_bytes() for path in files})
+             "docs/CHATGPT-AND-SHOP.md")
+    shop_files = {path: (ROOT / path).read_bytes() for path in files}
+    shop_files["LICENSE.md"] = license_bytes
+    zip_write(shop, shop_files)
     print(shop)
 
 

@@ -158,6 +158,8 @@ def verify_artifacts(version, artifacts):
         missing = [item for item in REQUIRED_MEMBERS[kind] if item not in members]
         if missing:
             raise RuntimeError("%s 缺少文件：%s" % (name, ", ".join(missing)))
+        if kind != "local" and any(Path(item).name == "LICENSE" for item in members):
+            raise RuntimeError("%s 包含不允许的无扩展名 LICENSE 文件" % name)
         limit = {"workbuddy": 2, "market": 3}.get(kind)
         if limit and any(len(Path(item).parts) > limit for item in members):
             raise RuntimeError("%s 目录层级超限：Skill 包仅支持两级目录结构" % name)

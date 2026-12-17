@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path("skills/audit-project-ip")
 CODEBUDDY_MANIFEST = ".codebuddy-plugin/plugin.json"
 SLUG = "aikjx-ip-compliance"
+LICENSE_NAME = "LICENSE.md"
 LAUNCHER_TEMPLATE = '''"""Self-contained IPGuard runner for two-level skill packages."""
 
 import base64
@@ -123,9 +124,10 @@ def package(output):
         raise ValueError("CodeBuddy 插件名称和版本必须与通用插件清单一致")
 
     output.mkdir(parents=True, exist_ok=True)
-    local_paths = ("LICENSE", "mcp.json", "mcp_server.py", (SKILL / "SKILL.md").as_posix())
+    local_paths = ("mcp.json", "mcp_server.py", (SKILL / "SKILL.md").as_posix())
     engine = engine_files()
     plugin_files = {path: (ROOT / path).read_bytes() for path in local_paths}
+    plugin_files[LICENSE_NAME] = (ROOT / "LICENSE").read_bytes()
     plugin_files.update(engine)
     codex_fields = ("plugin.json", (SKILL / "agents/openai.yaml").as_posix())
     codex = {**plugin_files, **{path: (ROOT / path).read_bytes() for path in codex_fields}}
@@ -147,13 +149,13 @@ def package(output):
     launcher = build_launcher()
     client_instructions = WORKBUDDY_INSTRUCTIONS.format(entrypoint="engine/run.py")
     workbuddy_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body + client_instructions)
-    workbuddy = {"SKILL.md": workbuddy_skill.encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
+    workbuddy = {"SKILL.md": workbuddy_skill.encode("utf-8"), LICENSE_NAME: plugin_files[LICENSE_NAME],
                  "engine/run.py": launcher}
     workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
 
     market_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body
                     + WORKBUDDY_INSTRUCTIONS.format(entrypoint="scripts/run.py"))
-    market_files = {"SKILL.md": market_skill.encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
+    market_files = {"SKILL.md": market_skill.encode("utf-8"), LICENSE_NAME: plugin_files[LICENSE_NAME],
                     "scripts/run.py": launcher}
     market_zip = output / f"ip-compliance-workbuddy-market-{version}.zip"
     zip_write(market_zip, {f"{SKILL.name}/{path}": data for path, data in market_files.items()})
@@ -165,8 +167,8 @@ def package(output):
     expert_paths = [Path(path).as_posix() for path in expert_paths]
     expert = {path: (expert_source / path).read_bytes() for path in expert_paths}
     expert[CODEBUDDY_MANIFEST] = (json.dumps(expert_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    expert["LICENSE"] = plugin_files["LICENSE"]
-    expert.update((f"{SKILL.as_posix()}/{path}", data) for path, data in market_files.items() if path != "LICENSE")
+    expert[LICENSE_NAME] = plugin_files[LICENSE_NAME]
+    expert.update((f"{SKILL.as_posix()}/{path}", data) for path, data in market_files.items() if path != LICENSE_NAME)
     expert_zip = output / f"ip-compliance-workbuddy-expert-{version}.zip"
     zip_write(expert_zip, expert)
 
