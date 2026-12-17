@@ -35,12 +35,11 @@ IGNORED_PARTS = {".git", "dist", "reports", "__pycache__", ".venv", "venv"}
 REQUIRED_MEMBERS = {
     "codex": ("plugin.json", "mcp.json", "mcp_server.py", "skills/audit-project-ip/SKILL.md",
               "ipguard/__main__.py", "ipguard/__init__.py"),
-    "workbuddy": ("SKILL.md", "engine/run.py", "engine/ipguard/__main__.py"),
+    "workbuddy": ("SKILL.md", "engine/run.py"),
     "codebuddy": (".codebuddy-plugin/plugin.json", "mcp.json", "skills/audit-project-ip/SKILL.md",
                   "ipguard/__main__.py"),
     "local": ("README.md", "README.zh-CN.md", "start.bat", "start.sh", "ipguard/__main__.py"),
-    "market": ("audit-project-ip/SKILL.md", "audit-project-ip/scripts/run.py",
-               "audit-project-ip/scripts/ipguard/__main__.py"),
+    "market": ("audit-project-ip/SKILL.md", "audit-project-ip/scripts/run.py"),
     "expert": (".codebuddy-plugin/plugin.json", "agents/ipguard-release-review.md",
                "avatars/expert.png", "skills/audit-project-ip/SKILL.md"),
     "chatgpt": ("plugin.json", "skills/review-ipguard-report/SKILL.md", "assets/ipguard.png"),
@@ -132,8 +131,16 @@ def verify_artifacts(version, artifacts):
         missing = [item for item in REQUIRED_MEMBERS[kind] if item not in members]
         if missing:
             raise RuntimeError("%s 缺少文件：%s" % (name, ", ".join(missing)))
+        limit = {"workbuddy": 2, "market": 3}.get(kind)
+        if limit and any(len(Path(item).parts) > limit for item in members):
+            raise RuntimeError("%s 目录层级超限：Skill 包仅支持两级目录结构" % name)
+        if kind == "expert":
+            prefix = "skills/audit-project-ip/"
+            for item in members:
+                if item.startswith(prefix) and len(Path(item[len(prefix):]).parts) > 2:
+                    raise RuntimeError("%s 技能目录层级超限：%s" % (name, item))
     folder = dist / ("aikjx-ip-compliance-%s" % version)
-    if not (folder / "SKILL.md").is_file() or not (folder / "engine/ipguard/__main__.py").is_file():
+    if not (folder / "SKILL.md").is_file() or not (folder / "engine/run.py").is_file():
         raise RuntimeError("SkillHub 发布目录不完整：%s" % folder)
     print("    已验证 %d 个 ZIP 与 SkillHub 目录" % len(artifacts))
 

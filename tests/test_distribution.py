@@ -62,9 +62,21 @@ class DistributionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)
             package(output)
+            installed = output / "WorkBuddy skill"
             with ZipFile(output / f"ip-compliance-workbuddy-{VERSION}.zip") as archive:
                 self.assertIn("SKILL.md", archive.namelist())
                 self.assertIn("engine/run.py", archive.namelist())
+                self.assertTrue(all(len(Path(name).parts) <= 2 for name in archive.namelist()))
+                archive.extractall(installed)
+            sample = Path(__file__).resolve().parents[1] / "examples/release-sample"
+            report_dir = output / "skill-reports"
+            result = subprocess.run([
+                sys.executable, "engine/run.py", "scan", str(sample), "--out", str(report_dir),
+            ], cwd=installed, env={**os.environ, "PYTHONUTF8": "1"},
+                capture_output=True, encoding="utf-8", timeout=30)
+            self.assertEqual(result.returncode, 1, (result.stdout, result.stderr))
+            report = json.loads(next(report_dir.rglob("report.json")).read_text(encoding="utf-8"))
+            self.assertEqual(report["scanner_version"], VERSION)
 
     def test_workbuddy_market_skill_has_listing_metadata_and_runs_offline(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -74,6 +86,7 @@ class DistributionTests(unittest.TestCase):
             with ZipFile(output / f"ip-compliance-workbuddy-market-{VERSION}.zip") as archive:
                 self.assertIsNone(archive.testzip())
                 self.assertEqual({path.split("/")[0] for path in archive.namelist()}, {"audit-project-ip"})
+                self.assertTrue(all(len(Path(name).parts) <= 3 for name in archive.namelist()))
                 skill = archive.read("audit-project-ip/SKILL.md").decode("utf-8")
                 _, header, instructions = skill.split("---", 2)
                 fields = dict(line.split(": ", 1) for line in header.strip().splitlines())
@@ -127,7 +140,10 @@ class DistributionTests(unittest.TestCase):
                     base = Path(skill).as_posix()
                     self.assertIn(f"{base}/SKILL.md", archive.namelist())
                     self.assertIn(f"{base}/scripts/run.py", archive.namelist())
-                    self.assertIn(f"{base}/scripts/ipguard/__main__.py", archive.namelist())
+                    for name in archive.namelist():
+                        if name.startswith(base + "/"):
+                            relative = name[len(base) + 1:]
+                            self.assertLessEqual(len(Path(relative).parts), 2, name)
                 avatar = archive.read(manifest["avatar"])
                 self.assertTrue(avatar.startswith(b"\x89PNG\r\n\x1a\n"))
                 self.assertEqual(struct.unpack(">II", avatar[16:24]), (512, 512))

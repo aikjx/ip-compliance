@@ -1,6 +1,6 @@
 # IPGuard 发布与 AI 插件平台指南
 
-本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.1**。
+本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.2**。
 
 ## 平台总览
 
@@ -19,6 +19,16 @@
 | 独立本地工作台与 CLI | 离线分发 ZIP | `ip-compliance-local-<version>.zip` | 产物自动生成 | 可直接分发 |
 
 > OpenAI、WorkBuddy 开放平台、SkillHub 目前没有公开的插件上传 API，无法用脚本直接完成后台提交；这些平台的产物、字段和入口已在下文列出，其余步骤在对应控制台完成。
+
+## Skill 包目录约束
+
+WorkBuddy 技能上传仅支持两级目录结构（根目录/二级目录/文件），因此技能包不保留嵌套的引擎目录：
+
+- 独立技能包：`SKILL.md`、`LICENSE`、`engine/run.py`。
+- 开放平台技能包：`audit-project-ip/SKILL.md`、`audit-project-ip/LICENSE`、`audit-project-ip/scripts/run.py`。
+- 配置专家包内的技能同样只保留 `SKILL.md` 与 `scripts/run.py`。
+
+离线引擎以单文件启动器内嵌，首次运行自动解包到系统临时目录的 `ipguard-skill-<hash>` 缓存，后续运行直接复用；示例扫描与全部 CLI 子命令行为不变。
 
 ## 一键发布
 
@@ -141,7 +151,7 @@ skillhub publish .\dist\aikjx-ip-compliance-<version> --changelog "<本次更新
 ## 本机实测记录
 
 - 单元测试：54 项全部通过。
-- 产物校验：8 个 ZIP 的 CRC 与关键文件通过，SkillHub 目录完整。
+- 产物校验：8 个 ZIP 的 CRC 与关键文件通过，SkillHub 目录完整，技能包目录层级符合两级结构限制。
 - 示例扫描：`scanner_version` 与发布版本一致，`gate.blocked=true`，退出码 1。
 - 计价校验：`AMOUNT=100`、`CURRENCY=usd`，页面展示 `$1.00`。
 - GitHub Release：资产与本地 `SHA256SUMS` 的 SHA-256 逐项一致。

@@ -1,6 +1,8 @@
 """Build offline install packages for Codex, CodeBuddy and WorkBuddy."""
 
 import argparse
+import base64
+import io
 import json
 import os
 import re
@@ -12,7 +14,47 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path("skills/audit-project-ip")
 CODEBUDDY_MANIFEST = ".codebuddy-plugin/plugin.json"
 SLUG = "aikjx-ip-compliance"
-LAUNCHER = b"from ipguard.__main__ import cli\n\nif __name__ == '__main__':\n    raise SystemExit(cli())\n"
+LAUNCHER_TEMPLATE = '''"""Self-contained IPGuard runner for two-level skill packages."""
+
+import base64
+import hashlib
+import io
+import os
+import shutil
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+_ENGINE = (
+@ENGINE@
+)
+
+
+def _engine_root():
+    data = base64.b64decode(_ENGINE)
+    digest = hashlib.sha256(data).hexdigest()[:16]
+    target = Path(tempfile.gettempdir()) / ("ipguard-skill-" + digest)
+    if (target / "ipguard" / "__main__.py").is_file():
+        return target
+    staging = Path(tempfile.mkdtemp(prefix="ipguard-skill-"))
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        archive.extractall(str(staging))
+    try:
+        os.replace(str(staging), str(target))
+    except OSError:
+        if (target / "ipguard" / "__main__.py").is_file():
+            shutil.rmtree(str(staging), ignore_errors=True)
+            return target
+        return staging
+    return target
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(_engine_root()))
+    from ipguard.__main__ import cli
+    sys.exit(cli())
+'''
 WORKBUDDY_INSTRUCTIONS = (
     "\n## WorkBuddy 离线运行\n\n"
     "从当前技能安装目录运行 python {entrypoint} scan <授权项目目录>。企业发布扫描请使用 "
@@ -50,6 +92,19 @@ def engine_files():
             if path.is_file() and path.suffix in {".py", ".js", ".html", ".css"} and "__pycache__" not in path.parts}
 
 
+def build_launcher():
+    buffer = io.BytesIO()
+    with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as bundle:
+        for name, data in sorted(engine_files().items()):
+            entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.compress_type = ZIP_DEFLATED
+            entry.external_attr = 0o100644 << 16
+            bundle.writestr(entry, data)
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    payload = "\n".join('    "%s"' % encoded[index:index + 100] for index in range(0, len(encoded), 100))
+    return LAUNCHER_TEMPLATE.replace("@ENGINE@", payload).encode("utf-8")
+
+
 def package(output):
     manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
     version = manifest["version"]
@@ -76,10 +131,10 @@ def package(output):
     codebuddy_zip = output / f"ip-compliance-codebuddy-plugin-{version}.zip"
 
     skill_text = (ROOT / SKILL / "SKILL.md").read_text(encoding="utf-8")
+    launcher = build_launcher()
     client_instructions = WORKBUDDY_INSTRUCTIONS.format(entrypoint="engine/run.py")
     workbuddy = {"SKILL.md": (skill_text + client_instructions).encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
-                 "engine/run.py": LAUNCHER}
-    workbuddy.update(("engine/" + path, data) for path, data in engine.items())
+                 "engine/run.py": launcher}
     workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
 
     if not skill_text.startswith("---\n") or "\n---\n" not in skill_text[4:]:
@@ -91,8 +146,7 @@ def package(output):
     market_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body
                     + WORKBUDDY_INSTRUCTIONS.format(entrypoint="scripts/run.py"))
     market_files = {"SKILL.md": market_skill.encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
-                    "scripts/run.py": LAUNCHER}
-    market_files.update(("scripts/" + path, data) for path, data in engine.items())
+                    "scripts/run.py": launcher}
     market_zip = output / f"ip-compliance-workbuddy-market-{version}.zip"
     zip_write(market_zip, {f"{SKILL.name}/{path}": data for path, data in market_files.items()})
 
