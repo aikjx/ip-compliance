@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.4.3 · 2026-12-17
+
+- 补齐全部技能包 SKILL.md frontmatter 必填字段：`version`、`display_name`、`display_name_en`、`description_zh`、`description_en`。
+- SkillHub 发布目录与 WorkBuddy 独立技能包同步补齐中英文展示名、描述、示例与作者信息。
+
 ## 1.4.2 · 2026-12-17
 
 - 修复 WorkBuddy 技能包目录层级超限：技能包只保留 `SKILL.md`、`LICENSE` 与 `engine/run.py`（开放平台包为 `scripts/run.py`），二级目录内不再嵌套 `ipguard/` 与 `webui/`。

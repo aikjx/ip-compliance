@@ -131,18 +131,19 @@ def package(output):
     codebuddy_zip = output / f"ip-compliance-codebuddy-plugin-{version}.zip"
 
     skill_text = (ROOT / SKILL / "SKILL.md").read_text(encoding="utf-8")
-    launcher = build_launcher()
-    client_instructions = WORKBUDDY_INSTRUCTIONS.format(entrypoint="engine/run.py")
-    workbuddy = {"SKILL.md": (skill_text + client_instructions).encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
-                 "engine/run.py": launcher}
-    workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
-
     if not skill_text.startswith("---\n") or "\n---\n" not in skill_text[4:]:
         raise ValueError("通用 Skill 缺少有效的 frontmatter")
     header, body = skill_text[4:].split("\n---\n", maxsplit=1)
     market_fields = {**WORKBUDDY_MARKET_FIELDS, "version": version, "author": codebuddy_manifest["author"]["name"]}
     market_metadata = "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}"
                                  for key, value in market_fields.items())
+    launcher = build_launcher()
+    client_instructions = WORKBUDDY_INSTRUCTIONS.format(entrypoint="engine/run.py")
+    workbuddy_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body + client_instructions)
+    workbuddy = {"SKILL.md": workbuddy_skill.encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
+                 "engine/run.py": launcher}
+    workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
+
     market_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body
                     + WORKBUDDY_INSTRUCTIONS.format(entrypoint="scripts/run.py"))
     market_files = {"SKILL.md": market_skill.encode("utf-8"), "LICENSE": plugin_files["LICENSE"],
@@ -162,9 +163,12 @@ def package(output):
     expert_zip = output / f"ip-compliance-workbuddy-expert-{version}.zip"
     zip_write(expert_zip, expert)
 
-    metadata = f"slug: {SLUG}\ndisplayName: 项目知识产权预检\nversion: {version}\nsummary: 本地扫描商用授权与项目标准证据\nlicense: MIT\n"
+    publisher_fields = {"slug": SLUG, "summary": "本地扫描商用授权与项目标准证据", **market_fields, "license": "MIT"}
+    publisher_metadata = "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}"
+                                    for key, value in publisher_fields.items())
     publisher = dict(workbuddy)
-    publisher["SKILL.md"] = ("---\n" + metadata + header + "\n---\n" + body + client_instructions).encode("utf-8")
+    publisher["SKILL.md"] = ("---\n" + header + "\n" + publisher_metadata + "\n---\n" + body
+                             + client_instructions).encode("utf-8")
     folder = output / f"{SLUG}-{version}"
     if folder.exists():
         existing = {path.relative_to(folder).as_posix(): path.read_bytes() for path in folder.rglob("*") if path.is_file()}

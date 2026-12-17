@@ -115,6 +115,30 @@ def expected_artifacts(version):
     ]
 
 
+REQUIRED_SKILL_FIELDS = ("version", "display_name", "display_name_en", "description_zh", "description_en")
+SKILL_MEMBERS = {"workbuddy": "SKILL.md", "market": "audit-project-ip/SKILL.md",
+                 "expert": "skills/audit-project-ip/SKILL.md"}
+
+
+def frontmatter_fields(text):
+    if not text.startswith("---") or "\n---" not in text[3:]:
+        return {}
+    block = text[3:].split("\n---", 1)[0]
+    fields = {}
+    for line in block.splitlines():
+        if ":" in line and not line.startswith((" ", "\t", "-")):
+            key, value = line.split(":", 1)
+            fields[key.strip()] = value.strip().strip('"').strip("'")
+    return fields
+
+
+def verify_skill_frontmatter(label, text):
+    fields = frontmatter_fields(text)
+    missing = [key for key in REQUIRED_SKILL_FIELDS if not fields.get(key)]
+    if missing:
+        raise RuntimeError("%s 缺少 frontmatter 字段：%s" % (label, ", ".join(missing)))
+
+
 def verify_artifacts(version, artifacts):
     dist = ROOT / "dist"
     for kind, name in artifacts:
@@ -126,6 +150,8 @@ def verify_artifacts(version, artifacts):
                 if archive.testzip() is not None:
                     raise RuntimeError("压缩包 CRC 校验失败：%s" % name)
                 members = set(archive.namelist())
+                if kind in SKILL_MEMBERS:
+                    verify_skill_frontmatter(name, archive.read(SKILL_MEMBERS[kind]).decode("utf-8"))
         except BadZipFile:
             raise RuntimeError("不是有效 ZIP：%s" % name)
         missing = [item for item in REQUIRED_MEMBERS[kind] if item not in members]
@@ -142,6 +168,7 @@ def verify_artifacts(version, artifacts):
     folder = dist / ("aikjx-ip-compliance-%s" % version)
     if not (folder / "SKILL.md").is_file() or not (folder / "engine/run.py").is_file():
         raise RuntimeError("SkillHub 发布目录不完整：%s" % folder)
+    verify_skill_frontmatter(str(folder), (folder / "SKILL.md").read_text(encoding="utf-8"))
     print("    已验证 %d 个 ZIP 与 SkillHub 目录" % len(artifacts))
 
 

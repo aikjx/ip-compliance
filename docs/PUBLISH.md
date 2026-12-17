@@ -1,6 +1,6 @@
 # IPGuard 发布与 AI 插件平台指南
 
-本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.2**。
+本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.3**。
 
 ## 平台总览
 

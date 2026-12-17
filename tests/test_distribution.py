@@ -149,6 +149,38 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(struct.unpack(">II", avatar[16:24]), (512, 512))
                 self.assertLessEqual(len(avatar), 500_000)
 
+    def test_skill_packages_have_required_frontmatter(self):
+        required = ("version", "display_name", "display_name_en", "description_zh", "description_en")
+
+        def frontmatter(text):
+            _, block, _ = text.split("---", 2)
+            fields = {}
+            for line in block.strip().splitlines():
+                if ": " in line:
+                    key, value = line.split(": ", 1)
+                    fields[key] = json.loads(value) if value.startswith('"') else value
+            return fields
+
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            package(output)
+            sources = [
+                (output / f"ip-compliance-workbuddy-{VERSION}.zip", "SKILL.md"),
+                (output / f"ip-compliance-workbuddy-market-{VERSION}.zip", "audit-project-ip/SKILL.md"),
+                (output / f"ip-compliance-workbuddy-expert-{VERSION}.zip", "skills/audit-project-ip/SKILL.md"),
+            ]
+            for archive_path, member in sources:
+                with ZipFile(archive_path) as archive:
+                    fields = frontmatter(archive.read(member).decode("utf-8"))
+                    for key in required:
+                        self.assertTrue(fields.get(key), (archive_path.name, key))
+                    self.assertEqual(fields["version"], VERSION)
+            folder = output / f"aikjx-ip-compliance-{VERSION}"
+            fields = frontmatter((folder / "SKILL.md").read_text(encoding="utf-8"))
+            for key in required:
+                self.assertTrue(fields.get(key), ("skillhub folder", key))
+            self.assertEqual(fields["version"], VERSION)
+
     def test_local_zip_runs_sample_without_host_application(self):
         with tempfile.TemporaryDirectory() as temp:
             area = Path(temp)
