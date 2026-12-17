@@ -45,20 +45,20 @@ python scripts/package_channels.py
 
 | 输出 | 使用方式 |
 | --- | --- |
-| ip-compliance-local-1.4.4.zip | 解压后运行本地工作台或 CLI，包含双语说明与演示样本 |
-| ip-compliance-codex-1.4.4.zip | Codex／ChatGPT 本地 MCP 插件包，包括清单、MCP 服务、Skill 和引擎 |
-| ip-compliance-codebuddy-plugin-1.4.4.zip | CodeBuddy／WorkBuddy 插件导入包，根目录含 `.codebuddy-plugin/plugin.json`、`mcp.json` 和 `skills/` |
-| ip-compliance-workbuddy-1.4.4.zip | WorkBuddy 的技能上传包，包括离线引擎和启动说明 |
-| ip-compliance-workbuddy-market-1.4.4.zip | WorkBuddy 开放平台投稿包，包含中英文展示字段及可执行脚本 |
-| ip-compliance-workbuddy-expert-1.4.4.zip | WorkBuddy「配置专家」投稿包，包含专家清单、Agent、头像及技能 |
-| aikjx-ip-compliance-1.4.4 | 带 SkillHub 发布元数据的目录，可用于免费技能投稿 |
+| ip-compliance-local-1.4.5.zip | 解压后运行本地工作台或 CLI，包含双语说明与演示样本 |
+| ip-compliance-codex-1.4.5.zip | Codex／ChatGPT 本地 MCP 插件包，包括清单、MCP 服务、Skill 和引擎 |
+| ip-compliance-codebuddy-plugin-1.4.5.zip | CodeBuddy／WorkBuddy 插件导入包，根目录含 `.codebuddy-plugin/plugin.json`、`mcp.json` 和 `skills/` |
+| ip-compliance-workbuddy-1.4.5.zip | WorkBuddy 的技能上传包，包括离线引擎和启动说明 |
+| ip-compliance-workbuddy-market-1.4.5.zip | WorkBuddy 开放平台投稿包，包含中英文展示字段及可执行脚本 |
+| ip-compliance-workbuddy-expert-1.4.5.zip | WorkBuddy「配置专家」投稿包，包含专家清单、Agent、头像及技能 |
+| aikjx-ip-compliance-1.4.5 | 带 SkillHub 发布元数据的目录，可用于免费技能投稿 |
 
 Codex 公开目录要求开发者或企业验证。本地 stdio MCP 的公开投稿另需 OpenAI 批准，远端 MCP 投稿使用稳定 HTTPS 域名。现有本地包可以配合授权工作目录试用。平台审核和实际公开状态以发布后台为准。[OpenAI 投稿](https://developers.openai.com/plugins/deploy/submission) · [桌面插件资格](https://developers.openai.com/plugins/deploy/desktop-only)
 
-仓库提供 Codex 自定义目录 `aikjx-tools`。源代码可先在本机通过 `codex plugin marketplace add .` 加入目录。GitHub 同步 `v1.4.4` 后，可以用下面两条命令安装仓库版。扫描前按[大模型接入说明](MODEL-INTEGRATION.md)配置授权目录。[Codex 自定义目录](https://developers.openai.com/plugins/build/plugins)
+仓库提供 Codex 自定义目录 `aikjx-tools`。源代码可先在本机通过 `codex plugin marketplace add .` 加入目录。GitHub 同步 `v1.4.5` 后，可以用下面两条命令安装仓库版。扫描前按[大模型接入说明](MODEL-INTEGRATION.md)配置授权目录。[Codex 自定义目录](https://developers.openai.com/plugins/build/plugins)
 
 ~~~powershell
-codex plugin marketplace add aikjx/ip-compliance --ref v1.4.4
+codex plugin marketplace add aikjx/ip-compliance --ref v1.4.5
 codex plugin add ip-compliance@aikjx-tools
 ~~~
 
@@ -67,8 +67,8 @@ CodeBuddy 插件与 WorkBuddy 独立技能的安装步骤见[中英文安装说�
 免费技能投稿使用支持 publish 的发行版 CLI，按平台流程完成实名和工具登录，再提交以下目录。首次提交和后续版本均应核对审核状态。[SkillHub 发布规范](https://skillhub.cn/tutorials)
 
 ~~~powershell
-skillhub publish .\dist\aikjx-ip-compliance-1.4.4 --dry-run
-skillhub publish .\dist\aikjx-ip-compliance-1.4.4 --changelog "扩充 SPDX 识别库及中英文使用说明"
+skillhub publish .\dist\aikjx-ip-compliance-1.4.5 --dry-run
+skillhub publish .\dist\aikjx-ip-compliance-1.4.5 --changelog "扩充 SPDX 识别库及中英文使用说明"
 ~~~
 
 ## 一键发布
@@ -99,4 +99,4 @@ ChatGPT 和 Codex 使用 OpenAI 插件目录。当前公开目录仅开放实体
 | ChatGPT 远端插件 | 如需网页端自动审查，部署可公开访问的 HTTPS MCP，并明确接收的用户输入 | 验证域名和开发者身份，准备隐私政策、服务条款、支持入口和审查用例 |
 | 独立报告服务 | 备选价 USD 1.00 对应一次成功交付的报告 | 需确定收款和运营主体。以 100 美分记录金额，核对幂等交付、失败处置、重试下载和退款 |
 
-插件包、提交身份及连接方式符合要求后，由发布后台发起审核。现有 v1.4.4 ZIP 的连接方式为本地 stdio。[正式投稿](https://developers.openai.com/plugins/deploy/submission) · [桌面插件资格](https://developers.openai.com/plugins/deploy/desktop-only) · [远端 MCP 审核](https://developers.openai.com/plugins/deploy/app-review)
+插件包、提交身份及连接方式符合要求后，由发布后台发起审核。现有 v1.4.5 ZIP 的连接方式为本地 stdio。[正式投稿](https://developers.openai.com/plugins/deploy/submission) · [桌面插件资格](https://developers.openai.com/plugins/deploy/desktop-only) · [远端 MCP 审核](https://developers.openai.com/plugins/deploy/app-review)

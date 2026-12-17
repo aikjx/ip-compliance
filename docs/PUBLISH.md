@@ -1,6 +1,6 @@
 # IPGuard 发布与 AI 插件平台指南
 
-本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.4**。
+本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.5**。
 
 ## 平台总览
 
@@ -147,6 +147,18 @@ codex plugin add ip-compliance@aikjx-tools
 skillhub publish .\dist\aikjx-ip-compliance-<version> --dry-run
 skillhub publish .\dist\aikjx-ip-compliance-<version> --changelog "<本次更新说明>"
 ~~~
+
+## 品牌图标与专家头像
+
+企业级图标按如下定位设计并已接入全部渠道包：
+
+- **设计语义**：盾牌代表合规审查与发布门禁；双层盾形描边代表证据链可追溯；香槟金勾代表通过发布门槛；左上玉石柔光代表扫描定位，右下暖光代表可信交付。
+- **配色体系**：深空曜石底 `#0F2428 → #03090B`，玉石薄荷 `#B9EFDC → #2C6A5D`，香槟金 `#FFF6DE → #B88945`，克制使用低饱和渐变与柔光，不使用高饱和撞色。
+- **规格**：1024×1024 渲染后 LANCZOS 下采样为 512×512 PNG；主体位于中心安全区，适配圆形头像裁切；128px 小尺寸下盾牌与勾仍清晰可辨。
+- **使用位置**：
+  - `channels/workbuddy-expert/avatars/expert.png`：WorkBuddy「配置专家」头像。
+  - `channels/chatgpt/assets/ipguard.png`：ChatGPT 插件 logo 与 composerIcon。
+- **打包校验**：发布脚本检查头像为 512×512 PNG、体积不超过 500 KB，并随专家包与 ChatGPT 包一并发布。
 
 ## 本机实测记录
 

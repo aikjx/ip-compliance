@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.4.5 · 2026-12-17
+
+- 重做企业级品牌图标：深空曜石底、玉石薄荷双层盾牌、香槟金通过勾与柔光层次，替换 WorkBuddy 配置专家头像与 ChatGPT 插件图标。
+- 补充品牌图标规范文档与发布校验。
+
 ## 1.4.4 · 2026-12-17
 
 - 技能 frontmatter 同时兼容网页投稿与 SkillHub CLI 校验：补充 `slug`、`displayName`、`summary`，保留 `display_name`、`display_name_en`、`description_zh`、`description_en` 与 `version`。
