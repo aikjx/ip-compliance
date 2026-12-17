@@ -23,7 +23,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = "aikjx/ip-compliance"
+REPO = "aikjx/ipguard"
 API = "https://api.github.com"
 UPLOAD = "https://uploads.github.com"
 PUBLIC_BUNDLES = ("ipguard-chatgpt-free-1.0.0.zip", "ipguard-report-shop-1.0.0.zip")
@@ -33,15 +33,15 @@ CONFLICT_MARKERS = (b"<<<<<<< ", b"=======", b">>>>>>> ")
 TEXT_SUFFIXES = {".py", ".md", ".json", ".js", ".html", ".css", ".yml", ".yaml", ".txt", ".bat", ".sh"}
 IGNORED_PARTS = {".git", "dist", "reports", "__pycache__", ".venv", "venv"}
 REQUIRED_MEMBERS = {
-    "codex": ("plugin.json", "mcp.json", "mcp_server.py", "skills/audit-project-ip/SKILL.md",
+    "codex": ("plugin.json", "mcp.json", "mcp_server.py", "skills/ipguard-review/SKILL.md",
               "ipguard/__main__.py", "ipguard/__init__.py"),
     "workbuddy": ("SKILL.md", "engine/run.py"),
-    "codebuddy": (".codebuddy-plugin/plugin.json", "mcp.json", "skills/audit-project-ip/SKILL.md",
+    "codebuddy": (".codebuddy-plugin/plugin.json", "mcp.json", "skills/ipguard-review/SKILL.md",
                   "ipguard/__main__.py"),
     "local": ("README.md", "README.zh-CN.md", "start.bat", "start.sh", "ipguard/__main__.py"),
-    "market": ("audit-project-ip/SKILL.md", "audit-project-ip/scripts/run.py"),
+    "market": ("ipguard-review/SKILL.md", "ipguard-review/scripts/run.py"),
     "expert": (".codebuddy-plugin/plugin.json", "agents/ipguard-release-review.md",
-               "avatars/expert.png", "skills/audit-project-ip/SKILL.md"),
+               "avatars/expert.png", "skills/ipguard-review/SKILL.md"),
     "chatgpt": ("plugin.json", "skills/review-ipguard-report/SKILL.md", "assets/ipguard.png"),
     "shop": ("report_shop.py", "shop_web/index.html", "shop_web/shop.js", "shop_web/shop.css"),
 }
@@ -104,12 +104,12 @@ def build_packages():
 
 def expected_artifacts(version):
     return [
-        ("codex", "ip-compliance-codex-%s.zip" % version),
-        ("workbuddy", "ip-compliance-workbuddy-%s.zip" % version),
-        ("codebuddy", "ip-compliance-codebuddy-plugin-%s.zip" % version),
-        ("local", "ip-compliance-local-%s.zip" % version),
-        ("market", "ip-compliance-workbuddy-market-%s.zip" % version),
-        ("expert", "ip-compliance-workbuddy-expert-%s.zip" % version),
+        ("codex", "ipguard-codex-%s.zip" % version),
+        ("workbuddy", "ipguard-workbuddy-%s.zip" % version),
+        ("codebuddy", "ipguard-codebuddy-plugin-%s.zip" % version),
+        ("local", "ipguard-local-%s.zip" % version),
+        ("market", "ipguard-workbuddy-market-%s.zip" % version),
+        ("expert", "ipguard-workbuddy-expert-%s.zip" % version),
         ("chatgpt", PUBLIC_BUNDLES[0]),
         ("shop", PUBLIC_BUNDLES[1]),
     ]
@@ -117,8 +117,8 @@ def expected_artifacts(version):
 
 REQUIRED_SKILL_FIELDS = ("slug", "version", "displayName", "summary", "display_name", "display_name_en",
                          "description_zh", "description_en")
-SKILL_MEMBERS = {"workbuddy": "SKILL.md", "market": "audit-project-ip/SKILL.md",
-                 "expert": "skills/audit-project-ip/SKILL.md"}
+SKILL_MEMBERS = {"workbuddy": "SKILL.md", "market": "ipguard-review/SKILL.md",
+                 "expert": "skills/ipguard-review/SKILL.md"}
 
 
 def frontmatter_fields(text):
@@ -164,11 +164,11 @@ def verify_artifacts(version, artifacts):
         if limit and any(len(Path(item).parts) > limit for item in members):
             raise RuntimeError("%s 目录层级超限：Skill 包仅支持两级目录结构" % name)
         if kind == "expert":
-            prefix = "skills/audit-project-ip/"
+            prefix = "skills/ipguard-review/"
             for item in members:
                 if item.startswith(prefix) and len(Path(item[len(prefix):]).parts) > 2:
                     raise RuntimeError("%s 技能目录层级超限：%s" % (name, item))
-    folder = dist / ("aikjx-ip-compliance-%s" % version)
+    folder = dist / ("aikjx-ipguard-%s" % version)
     if not (folder / "SKILL.md").is_file() or not (folder / "engine/run.py").is_file():
         raise RuntimeError("SkillHub 发布目录不完整：%s" % folder)
     verify_skill_frontmatter(str(folder), (folder / "SKILL.md").read_text(encoding="utf-8"))
@@ -330,8 +330,8 @@ def checklist_text(version, artifacts):
         "",
         "## 已自动完成",
         "- GitHub Releases：全部 ZIP 与 `SHA256SUMS` 已上传到标签 `v%s`" % version,
-        "- Codex 自定义目录：`codex plugin marketplace add aikjx/ip-compliance --ref v%s`，"
-        "再执行 `codex plugin add ip-compliance@aikjx-tools`" % version,
+        "- Codex 自定义目录：`codex plugin marketplace add aikjx/ipguard --ref v%s`，"
+        "再执行 `codex plugin add ipguard@aikjx-tools`" % version,
         "- 独立报告站计价：USD 1.00 / 份报告（100 美分），支付后 7 天可重复下载",
         "",
         "## 需要网页后台人工提交（平台未提供上传 API）",
@@ -339,16 +339,16 @@ def checklist_text(version, artifacts):
         "| 平台 | 上传文件 | 入口 | 字段/备注 |",
         "| --- | --- | --- | --- |",
         "| OpenAI ChatGPT 插件（免费报告复核） | `%s` | https://developers.openai.com/plugins/deploy/submission | 名称 IPGuard Project IP Review；起始问题：帮我整理这份 IPGuard 报告里阻挡发布的发现和复核动作 |" % PUBLIC_BUNDLES[0],
-        "| OpenAI Codex 本地 MCP 插件 | `ip-compliance-codex-%s.zip` | https://developers.openai.com/plugins/deploy/submission | 需已验证开发者身份及本地 MCP 投稿批准；连接方式 stdio |" % version,
-        "| WorkBuddy 开放平台技能投稿 | `ip-compliance-workbuddy-market-%s.zip` | https://open.workbuddy.cn/docs/skill | SKILL.md 已内嵌中英文展示字段与版本 |" % version,
-        "| WorkBuddy「配置专家」 | `ip-compliance-workbuddy-expert-%s.zip` | https://open.workbuddy.cn/docs/expert | 根目录含 `.codebuddy-plugin/plugin.json`、Agent 与头像 |" % version,
-        "| SkillHub 免费技能投稿 | 目录 `aikjx-ip-compliance-%s` | https://skillhub.cn/tutorials | 需支持 publish 的发行版 CLI 或网页后台；本机 CLI 可能仅支持本地安装 |" % version,
+        "| OpenAI Codex 本地 MCP 插件 | `ipguard-codex-%s.zip` | https://developers.openai.com/plugins/deploy/submission | 需已验证开发者身份及本地 MCP 投稿批准；连接方式 stdio |" % version,
+        "| WorkBuddy 开放平台技能投稿 | `ipguard-workbuddy-market-%s.zip` | https://open.workbuddy.cn/docs/skill | SKILL.md 已内嵌中英文展示字段与版本 |" % version,
+        "| WorkBuddy「配置专家」 | `ipguard-workbuddy-expert-%s.zip` | https://open.workbuddy.cn/docs/expert | 根目录含 `.codebuddy-plugin/plugin.json`、Agent 与头像 |" % version,
+        "| SkillHub 免费技能投稿 | 目录 `aikjx-ipguard-%s` | https://skillhub.cn/tutorials | 需支持 publish 的发行版 CLI 或网页后台；本机 CLI 可能仅支持本地安装 |" % version,
         "",
         "## 本地导入 / 独立部署",
         "",
-        "- CodeBuddy 或 WorkBuddy 插件导入：`ip-compliance-codebuddy-plugin-%s.zip`" % version,
-        "- WorkBuddy 独立技能上传：`ip-compliance-workbuddy-%s.zip`" % version,
-        "- 独立本地工作台与 CLI：`ip-compliance-local-%s.zip`" % version,
+        "- CodeBuddy 或 WorkBuddy 插件导入：`ipguard-codebuddy-plugin-%s.zip`" % version,
+        "- WorkBuddy 独立技能上传：`ipguard-workbuddy-%s.zip`" % version,
+        "- 独立本地工作台与 CLI：`ipguard-local-%s.zip`" % version,
         "- 独立报告站（USD 1.00/份）：解压 `%s` 后以生产 WSGI 加载 `report_shop:from_environment()`，"
         "配置 `IPGUARD_PUBLIC_ORIGIN`、`IPGUARD_SHOP_DB`、`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`，"
         "Webhook 订阅 `checkout.session.completed` 与 `checkout.session.async_payment_succeeded`。" % PUBLIC_BUNDLES[1],

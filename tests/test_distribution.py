@@ -18,11 +18,11 @@ class DistributionTests(unittest.TestCase):
             area = Path(temp)
             package(area)
             installed = area / "CodeBuddy plug-in"
-            with ZipFile(area / f"ip-compliance-codebuddy-plugin-{VERSION}.zip") as archive:
+            with ZipFile(area / f"ipguard-codebuddy-plugin-{VERSION}.zip") as archive:
                 manifest = json.loads(archive.read(".codebuddy-plugin/plugin.json"))
-                self.assertEqual(manifest["name"], "ip-compliance")
+                self.assertEqual(manifest["name"], "ipguard")
                 self.assertEqual(manifest["version"], VERSION)
-                self.assertIn("skills/audit-project-ip/SKILL.md", archive.namelist())
+                self.assertIn("skills/ipguard-review/SKILL.md", archive.namelist())
                 self.assertIn("requirements-optional.txt", archive.namelist())
                 readme = archive.read("README.md").decode("utf-8")
                 self.assertIn("## English", readme)
@@ -34,7 +34,7 @@ class DistributionTests(unittest.TestCase):
             project.mkdir()
             (project / "requirements.txt").write_text("requests==2.32.5\n", encoding="utf-8")
             mcp = json.loads((installed / "mcp.json").read_text(encoding="utf-8"))
-            server = mcp["mcpServers"]["ip-compliance"]
+            server = mcp["mcpServers"]["ipguard"]
             self.assertEqual((server["type"], server["command"]), ("stdio", "python"))
             args = [part.replace("${PLUGIN_ROOT}", str(installed)) for part in server["args"]]
             cwd = server["cwd"].replace("${PLUGIN_ROOT}", str(installed))
@@ -63,7 +63,7 @@ class DistributionTests(unittest.TestCase):
             output = Path(temp)
             package(output)
             installed = output / "WorkBuddy skill"
-            with ZipFile(output / f"ip-compliance-workbuddy-{VERSION}.zip") as archive:
+            with ZipFile(output / f"ipguard-workbuddy-{VERSION}.zip") as archive:
                 self.assertIn("SKILL.md", archive.namelist())
                 self.assertIn("engine/run.py", archive.namelist())
                 self.assertIn("LICENSE.md", archive.namelist())
@@ -85,17 +85,17 @@ class DistributionTests(unittest.TestCase):
             output = Path(temp)
             package(output)
             installed = output / "WorkBuddy market"
-            with ZipFile(output / f"ip-compliance-workbuddy-market-{VERSION}.zip") as archive:
+            with ZipFile(output / f"ipguard-workbuddy-market-{VERSION}.zip") as archive:
                 self.assertIsNone(archive.testzip())
-                self.assertEqual({path.split("/")[0] for path in archive.namelist()}, {"audit-project-ip"})
+                self.assertEqual({path.split("/")[0] for path in archive.namelist()}, {"ipguard-review"})
                 self.assertTrue(all(len(Path(name).parts) <= 3 for name in archive.namelist()))
-                skill = archive.read("audit-project-ip/SKILL.md").decode("utf-8")
+                skill = archive.read("ipguard-review/SKILL.md").decode("utf-8")
                 _, header, instructions = skill.split("---", 2)
                 fields = dict(line.split(": ", 1) for line in header.strip().splitlines())
                 for key in ("name", "description", "display_name", "display_name_en",
                             "description_zh", "description_en", "version", "author"):
                     self.assertTrue(fields[key])
-                self.assertEqual(fields["name"], "audit-project-ip")
+                self.assertEqual(fields["name"], "ipguard-review")
                 self.assertEqual(json.loads(fields["version"]), VERSION)
                 self.assertIn("python scripts/run.py scan", instructions)
                 archive.extractall(installed)
@@ -104,7 +104,7 @@ class DistributionTests(unittest.TestCase):
             report_dir = output / "market-reports"
             result = subprocess.run([
                 sys.executable, "scripts/run.py", "scan", str(sample), "--out", str(report_dir),
-            ], cwd=installed / "audit-project-ip", env={**os.environ, "PYTHONUTF8": "1"},
+            ], cwd=installed / "ipguard-review", env={**os.environ, "PYTHONUTF8": "1"},
                 capture_output=True, encoding="utf-8", timeout=30)
             self.assertEqual(result.returncode, 1, (result.stdout, result.stderr))
             report = json.loads(next(report_dir.rglob("report.json")).read_text(encoding="utf-8"))
@@ -115,7 +115,7 @@ class DistributionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)
             package(output)
-            with ZipFile(output / f"ip-compliance-workbuddy-expert-{VERSION}.zip") as archive:
+            with ZipFile(output / f"ipguard-workbuddy-expert-{VERSION}.zip") as archive:
                 self.assertIsNone(archive.testzip())
                 manifest = json.loads(archive.read(".codebuddy-plugin/plugin.json"))
                 self.assertEqual(manifest["expertType"], "agent")
@@ -168,9 +168,9 @@ class DistributionTests(unittest.TestCase):
             output = Path(temp)
             package(output)
             sources = [
-                (output / f"ip-compliance-workbuddy-{VERSION}.zip", "SKILL.md"),
-                (output / f"ip-compliance-workbuddy-market-{VERSION}.zip", "audit-project-ip/SKILL.md"),
-                (output / f"ip-compliance-workbuddy-expert-{VERSION}.zip", "skills/audit-project-ip/SKILL.md"),
+                (output / f"ipguard-workbuddy-{VERSION}.zip", "SKILL.md"),
+                (output / f"ipguard-workbuddy-market-{VERSION}.zip", "ipguard-review/SKILL.md"),
+                (output / f"ipguard-workbuddy-expert-{VERSION}.zip", "skills/ipguard-review/SKILL.md"),
             ]
             for archive_path, member in sources:
                 with ZipFile(archive_path) as archive:
@@ -178,7 +178,7 @@ class DistributionTests(unittest.TestCase):
                     for key in required:
                         self.assertTrue(fields.get(key), (archive_path.name, key))
                     self.assertEqual(fields["version"], VERSION)
-            folder = output / f"aikjx-ip-compliance-{VERSION}"
+            folder = output / f"aikjx-ipguard-{VERSION}"
             fields = frontmatter((folder / "SKILL.md").read_text(encoding="utf-8"))
             for key in required:
                 self.assertTrue(fields.get(key), ("skillhub folder", key))
@@ -189,7 +189,7 @@ class DistributionTests(unittest.TestCase):
             area = Path(temp)
             package(area)
             installed = area / "offline distribution"
-            with ZipFile(area / f"ip-compliance-local-{VERSION}.zip") as archive:
+            with ZipFile(area / f"ipguard-local-{VERSION}.zip") as archive:
                 self.assertTrue({"README.md", "README.zh-CN.md", "start.bat", "start.sh"} <= set(archive.namelist()))
                 archive.extractall(installed)
             out = area / "reports"

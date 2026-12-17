@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.4.9 · 2026-12-17
+
+- 技术标识与品牌 IPGuard 全面对齐：GitHub 仓库改为 `aikjx/ipguard`，插件名改为 `ipguard`，技能名改为 `ipguard-review`，SkillHub slug 改为 `aikjx-ipguard`，发布包统一为 `ipguard-*.zip` 与 `aikjx-ipguard-<version>` 目录。
+- 同步更新 MCP 身份、市场配置、文档、命令示例与测试断言。
+
 ## 1.4.8 · 2026-12-17
 
 - 统一最终展示名称：中文 `IPGuard 项目知识产权预检`，英文 `IPGuard Project IP Review`，品牌 `IPGuard`。

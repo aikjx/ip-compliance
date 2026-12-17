@@ -11,9 +11,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = Path("skills/audit-project-ip")
+SKILL = Path("skills/ipguard-review")
 CODEBUDDY_MANIFEST = ".codebuddy-plugin/plugin.json"
-SLUG = "aikjx-ip-compliance"
+SLUG = "aikjx-ipguard"
 LICENSE_NAME = "LICENSE.md"
 LAUNCHER_TEMPLATE = '''"""Self-contained IPGuard runner for two-level skill packages."""
 
@@ -131,12 +131,12 @@ def package(output):
     plugin_files.update(engine)
     codex_fields = ("plugin.json", (SKILL / "agents/openai.yaml").as_posix())
     codex = {**plugin_files, **{path: (ROOT / path).read_bytes() for path in codex_fields}}
-    codex_zip = output / f"ip-compliance-codex-{version}.zip"
+    codex_zip = output / f"ipguard-codex-{version}.zip"
     codebuddy = {**plugin_files, CODEBUDDY_MANIFEST: codebuddy_data,
                  "README.md": (ROOT / "docs/PLUGIN.md").read_bytes(),
                  "docs/FONT-BUSINESS.md": (ROOT / "docs/FONT-BUSINESS.md").read_bytes(),
                  "requirements-optional.txt": (ROOT / "requirements-optional.txt").read_bytes()}
-    codebuddy_zip = output / f"ip-compliance-codebuddy-plugin-{version}.zip"
+    codebuddy_zip = output / f"ipguard-codebuddy-plugin-{version}.zip"
 
     skill_text = (ROOT / SKILL / "SKILL.md").read_text(encoding="utf-8")
     if not skill_text.startswith("---\n") or "\n---\n" not in skill_text[4:]:
@@ -151,13 +151,13 @@ def package(output):
     workbuddy_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body + client_instructions)
     workbuddy = {"SKILL.md": workbuddy_skill.encode("utf-8"), LICENSE_NAME: plugin_files[LICENSE_NAME],
                  "engine/run.py": launcher}
-    workbuddy_zip = output / f"ip-compliance-workbuddy-{version}.zip"
+    workbuddy_zip = output / f"ipguard-workbuddy-{version}.zip"
 
     market_skill = ("---\n" + header + "\n" + market_metadata + "\n---\n" + body
                     + WORKBUDDY_INSTRUCTIONS.format(entrypoint="scripts/run.py"))
     market_files = {"SKILL.md": market_skill.encode("utf-8"), LICENSE_NAME: plugin_files[LICENSE_NAME],
                     "scripts/run.py": launcher}
-    market_zip = output / f"ip-compliance-workbuddy-market-{version}.zip"
+    market_zip = output / f"ipguard-workbuddy-market-{version}.zip"
     zip_write(market_zip, {f"{SKILL.name}/{path}": data for path, data in market_files.items()})
 
     expert_source = ROOT / "channels/workbuddy-expert"
@@ -169,7 +169,7 @@ def package(output):
     expert[CODEBUDDY_MANIFEST] = (json.dumps(expert_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     expert[LICENSE_NAME] = plugin_files[LICENSE_NAME]
     expert.update((f"{SKILL.as_posix()}/{path}", data) for path, data in market_files.items() if path != LICENSE_NAME)
-    expert_zip = output / f"ip-compliance-workbuddy-expert-{version}.zip"
+    expert_zip = output / f"ipguard-workbuddy-expert-{version}.zip"
     zip_write(expert_zip, expert)
 
     publisher = dict(workbuddy)
@@ -199,7 +199,7 @@ def package(output):
                    "examples/release-sample/package-lock.json")
     local = {path: (ROOT / path).read_bytes() for path in local_paths}
     local.update(engine)
-    local_zip = output / f"ip-compliance-local-{version}.zip"
+    local_zip = output / f"ipguard-local-{version}.zip"
     zip_write(local_zip, local)
     return codex_zip, workbuddy_zip, folder, codebuddy_zip, local_zip, market_zip, expert_zip
 

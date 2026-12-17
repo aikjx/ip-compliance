@@ -1,6 +1,6 @@
 # IPGuard 发布与 AI 插件平台指南
 
-本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.8**。
+本文整理 IPGuard 可发布的全部 AI 插件平台、对应产物、自动化状态与人工提交步骤。版本号以 `plugin.json` 与 `ipguard/__init__.py` 为准，本文示例为 **v1.4.9**。
 
 ## 平台总览
 
@@ -9,14 +9,14 @@
 | GitHub Releases | 代码托管与资产分发 | 全部 ZIP + `SHA256SUMS` | 全自动 | 已由一键脚本发布 |
 | Codex 自定义插件市场 `aikjx-tools` | Codex 插件目录（Git 源） | 仓库根目录 `.agents/plugins/marketplace.json`、`plugin.json` | 全自动 | 已发布到 GitHub；本机 `codex plugin marketplace add` 与 `codex plugin add` 验证通过 |
 | OpenAI 插件目录 · ChatGPT 免费报告复核 | Skills-only 插件 | `ipguard-chatgpt-free-1.0.0.zip` | 人工后台 | 待提交，需已验证开发者身份 |
-| OpenAI 插件目录 · Codex 本地 MCP 插件 | 本地 stdio MCP 插件 | `ip-compliance-codex-<version>.zip` | 人工后台 | 待提交，需 OpenAI 批准本地 MCP 投稿 |
-| WorkBuddy 开放平台 · 技能市场 | 技能投稿 ZIP | `ip-compliance-workbuddy-market-<version>.zip` | 人工后台 | 待提交 |
-| WorkBuddy 开放平台 · 配置专家 | 专家 ZIP | `ip-compliance-workbuddy-expert-<version>.zip` | 人工后台 | 待提交 |
-| WorkBuddy 客户端 · 独立技能 | 技能包 | `ip-compliance-workbuddy-<version>.zip` | 本地客户端上传 | 产物已生成 |
-| CodeBuddy / WorkBuddy 插件导入 | 插件包 | `ip-compliance-codebuddy-plugin-<version>.zip` | 本地客户端导入 | 产物已生成 |
-| SkillHub 免费技能投稿 | 技能目录 | `aikjx-ip-compliance-<version>/` | 需支持 publish 的 CLI 或网页 | 本机 `skillhub` 为本地技能仓库 CLI，无 publish 子命令 |
+| OpenAI 插件目录 · Codex 本地 MCP 插件 | 本地 stdio MCP 插件 | `ipguard-codex-<version>.zip` | 人工后台 | 待提交，需 OpenAI 批准本地 MCP 投稿 |
+| WorkBuddy 开放平台 · 技能市场 | 技能投稿 ZIP | `ipguard-workbuddy-market-<version>.zip` | 人工后台 | 待提交 |
+| WorkBuddy 开放平台 · 配置专家 | 专家 ZIP | `ipguard-workbuddy-expert-<version>.zip` | 人工后台 | 待提交 |
+| WorkBuddy 客户端 · 独立技能 | 技能包 | `ipguard-workbuddy-<version>.zip` | 本地客户端上传 | 产物已生成 |
+| CodeBuddy / WorkBuddy 插件导入 | 插件包 | `ipguard-codebuddy-plugin-<version>.zip` | 本地客户端导入 | 产物已生成 |
+| SkillHub 免费技能投稿 | 技能目录 | `aikjx-ipguard-<version>/` | 需支持 publish 的 CLI 或网页 | 本机 `skillhub` 为本地技能仓库 CLI，无 publish 子命令 |
 | 独立报告站 | 独立收费 Web 服务（非插件） | `ipguard-report-shop-1.0.0.zip` | 需自行部署到公网 | 代码与测试已完成，未配置 Stripe 密钥与公网域名 |
-| 独立本地工作台与 CLI | 离线分发 ZIP | `ip-compliance-local-<version>.zip` | 产物自动生成 | 可直接分发 |
+| 独立本地工作台与 CLI | 离线分发 ZIP | `ipguard-local-<version>.zip` | 产物自动生成 | 可直接分发 |
 
 > OpenAI、WorkBuddy 开放平台、SkillHub 目前没有公开的插件上传 API，无法用脚本直接完成后台提交；这些平台的产物、字段和入口已在下文列出，其余步骤在对应控制台完成。
 
@@ -25,7 +25,7 @@
 WorkBuddy 技能上传仅支持两级目录结构（根目录/二级目录/文件），因此技能包不保留嵌套的引擎目录：
 
 - 独立技能包：`SKILL.md`、`LICENSE.md`、`engine/run.py`。
-- 开放平台技能包：`audit-project-ip/SKILL.md`、`audit-project-ip/LICENSE.md`、`audit-project-ip/scripts/run.py`。
+- 开放平台技能包：`ipguard-review/SKILL.md`、`ipguard-review/LICENSE.md`、`ipguard-review/scripts/run.py`。
 - 配置专家包内的技能同样只保留 `SKILL.md` 与 `scripts/run.py`。
 
 离线引擎以单文件启动器内嵌，首次运行自动解包到系统临时目录的 `ipguard-skill-<hash>` 缓存，后续运行直接复用；示例扫描与全部 CLI 子命令行为不变。
@@ -86,18 +86,18 @@ Webhook 订阅 `checkout.session.completed` 与 `checkout.session.async_payment_
 
 一键脚本推送标签后在 Release 上传全部资产。可从以下地址核对：
 
-`https://github.com/aikjx/ip-compliance/releases/tag/v<version>`
+`https://github.com/aikjx/ipguard/releases/tag/v<version>`
 
 ### Codex 自定义插件市场（自动 + 本机验证）
 
 仓库根目录提供 `.agents/plugins/marketplace.json`，市场名为 `aikjx-tools`。发布新版本只需推送新标签；用户在 Codex 中添加市场并安装插件：
 
 ~~~powershell
-codex plugin marketplace add aikjx/ip-compliance --ref v<version>
-codex plugin add ip-compliance@aikjx-tools
+codex plugin marketplace add aikjx/ipguard --ref v<version>
+codex plugin add ipguard@aikjx-tools
 ~~~
 
-本机验证安装目录为 `%USERPROFILE%\.codex\plugins\cache\aikjx-tools\ip-compliance\<version>`，配置写入 `%USERPROFILE%\.codex\config.toml` 的 `[plugins."ip-compliance@aikjx-tools"]` 与 `[marketplaces.aikjx-tools]`。
+本机验证安装目录为 `%USERPROFILE%\.codex\plugins\cache\aikjx-tools\ipguard\<version>`，配置写入 `%USERPROFILE%\.codex\config.toml` 的 `[plugins."ipguard@aikjx-tools"]` 与 `[marketplaces.aikjx-tools]`。
 
 ### OpenAI ChatGPT 插件目录
 
@@ -109,47 +109,47 @@ codex plugin add ip-compliance@aikjx-tools
 | 字段 | 内容 |
 | --- | --- |
 | 名称 | IPGuard Project IP Review |
-
-> 统一展示名：中文 `IPGuard 项目知识产权预检`；英文 `IPGuard Project IP Review`。技术标识（`ip-compliance`、`audit-project-ip`、`aikjx-ip-compliance`、`aikjx-ipguard-expert`、`ipguard-report-review`）保持不变以兼容命令与包名。
 | 描述 | 解读上传的 IPGuard 扫描报告，定位证据并列出发布整改优先级 |
 | 起始问题 | 帮我整理这份 IPGuard 报告里阻挡发布的发现和复核动作 |
-| 支持入口 | https://github.com/aikjx/ip-compliance/issues |
+| 支持入口 | https://github.com/aikjx/ipguard/issues |
+
+> 统一展示名：中文 `IPGuard 项目知识产权预检`；英文 `IPGuard Project IP Review`。技术标识同步统一为 `ipguard`、`ipguard-review`、`aikjx-ipguard`、`aikjx-ipguard-expert`、`ipguard-report-review`。
 
 ### OpenAI Codex 本地 MCP 插件
 
-- 提交文件：`dist/ip-compliance-codex-<version>.zip`。
+- 提交文件：`dist/ipguard-codex-<version>.zip`。
 - 入口：<https://developers.openai.com/plugins/deploy/submission>
 - 连接方式：本地 stdio MCP，入口 `mcp_server.py`，依赖本机 `python`（3.8 及以上）与已授权的扫描根目录。
 - 注意：本地 MCP 插件的公开投稿需要 OpenAI 批准；未批准前可通过上面的 Codex 自定义市场分发。
 
 ### WorkBuddy 开放平台 · 技能市场
 
-- 提交文件：`dist/ip-compliance-workbuddy-market-<version>.zip`。
+- 提交文件：`dist/ipguard-workbuddy-market-<version>.zip`。
 - 入口：<https://open.workbuddy.cn/docs/skill>
 - 包内 `SKILL.md` 已内嵌中英文 `display_name`、`display_name_en`、`description_zh`、`description_en`、`examples_zh`、`examples_en`、`version`、`author` 展示字段。
 - 创建技能时上传 ZIP；提交后按平台审核流程跟进。
 
 ### WorkBuddy 开放平台 · 配置专家
 
-- 提交文件：`dist/ip-compliance-workbuddy-expert-<version>.zip`。
+- 提交文件：`dist/ipguard-workbuddy-expert-<version>.zip`。
 - 入口：<https://open.workbuddy.cn/docs/expert>
 - 压缩包根目录为 `.codebuddy-plugin/plugin.json`、`agents/`、`avatars/`、`skills/`；平台从根目录读取专家清单并解析专家资料。
 
 ### WorkBuddy 客户端与 CodeBuddy 插件导入
 
-- WorkBuddy 独立技能：`dist/ip-compliance-workbuddy-<version>.zip`，在客户端「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」导入。
-- CodeBuddy / WorkBuddy 插件导入：`dist/ip-compliance-codebuddy-plugin-<version>.zip`，如入口要求目录，解压后选择直接包含 `.codebuddy-plugin/plugin.json` 的目录。
+- WorkBuddy 独立技能：`dist/ipguard-workbuddy-<version>.zip`，在客户端「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」导入。
+- CodeBuddy / WorkBuddy 插件导入：`dist/ipguard-codebuddy-plugin-<version>.zip`，如入口要求目录，解压后选择直接包含 `.codebuddy-plugin/plugin.json` 的目录。
 - 两个客户端当前均未提供可用的命令行投稿工具，本机安装的 CodeBuddy CN 5.0.0 仅提供 IDE 启动器。
 
 ### SkillHub 免费技能投稿
 
-- 提交目录：`dist/aikjx-ip-compliance-<version>/`，带 SkillHub 发布元数据。
+- 提交目录：`dist/aikjx-ipguard-<version>/`，带 SkillHub 发布元数据。
 - 入口：<https://skillhub.cn/tutorials>
 - 本机 `skillhub`（2026.3.18）是本地技能仓库 CLI，仅支持 `search`、`install`、`upgrade`、`list`、`self-upgrade`，不支持 `publish`。投稿需使用平台提供的发行版 CLI 或网页后台：
 
 ~~~powershell
-skillhub publish .\dist\aikjx-ip-compliance-<version> --dry-run
-skillhub publish .\dist\aikjx-ip-compliance-<version> --changelog "<本次更新说明>"
+skillhub publish .\dist\aikjx-ipguard-<version> --dry-run
+skillhub publish .\dist\aikjx-ipguard-<version> --changelog "<本次更新说明>"
 ~~~
 
 ## 品牌图标与专家头像
@@ -171,7 +171,7 @@ skillhub publish .\dist\aikjx-ip-compliance-<version> --changelog "<本次更新
 - 示例扫描：`scanner_version` 与发布版本一致，`gate.blocked=true`，退出码 1。
 - 计价校验：`AMOUNT=100`、`CURRENCY=usd`，页面展示 `$1.00`。
 - GitHub Release：资产与本地 `SHA256SUMS` 的 SHA-256 逐项一致。
-- Codex：`codex plugin marketplace add aikjx/ip-compliance --ref <version>` 与 `codex plugin add ip-compliance@aikjx-tools` 执行成功。
+- Codex：`codex plugin marketplace add aikjx/ipguard --ref <version>` 与 `codex plugin add ipguard@aikjx-tools` 执行成功。
 - 待补外部条件：OpenAI 开发者身份与投稿权限、WorkBuddy 开放平台登录、Stripe 密钥与公网部署环境。
 
 ## 常见问题

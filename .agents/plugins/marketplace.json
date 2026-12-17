@@ -5,7 +5,7 @@
   },
   "plugins": [
     {
-      "name": "ip-compliance",
+      "name": "ipguard",
       "source": {
         "source": "local",
         "path": "./"

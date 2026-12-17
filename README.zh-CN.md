@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-> 统一名称：中文显示名 **IPGuard 项目知识产权预检**，英文显示名 **IPGuard Project IP Review**，品牌简称 **IPGuard**。仓库与技术标识保留 `ip-compliance`、`audit-project-ip`、`aikjx-ip-compliance` 以保持命令与链接兼容。
+> 统一名称：中文显示名 **IPGuard 项目知识产权预检**，英文显示名 **IPGuard Project IP Review**，品牌简称 **IPGuard**。仓库、插件、技能名与 SkillHub slug 同步统一为 `ipguard`、`ipguard-review`、`aikjx-ipguard`。
 
 离线扫描源代码或交付目录，生成带文件位置、证据、整改动作和处理角色的报告。适用于售前项目审查、商业交付验收、依赖升级和素材采购。大模型可选，用于整理复核步骤，发布结果由规则和受控审批计算。
 
@@ -29,7 +29,7 @@ python -m ipguard scan "D:\work\delivery" --sbom "D:\audit\release.cdx.json" --s
 python -m ipguard scan "D:\work\delivery" --reference "D:\audit\reference-db.json" --approvals "D:\audit\approved.json"
 ~~~
 
-默认在命令执行目录下的 **reports/ip-compliance** 新建每次运行的报告目录。每次生成 **report.html**、**report.json** 和 **findings.csv**。演示包含故意触发的商业限制、强互惠许可、LOGO 和专利候选。
+默认在命令执行目录下的 **reports/ipguard** 新建每次运行的报告目录。每次生成 **report.html**、**report.json** 和 **findings.csv**。演示包含故意触发的商业限制、强互惠许可、LOGO 和专利候选。
 
 | 退出码 | 含义 |
 | --- | --- |
@@ -42,7 +42,7 @@ python -m ipguard scan "D:\work\delivery" --reference "D:\audit\reference-db.jso
 
 ## 大模型复核
 
-工具还提供可单独使用的 **audit-project-ip** Skill 和本地 MCP 插件。Skill 指导模型组织扫描与整改，MCP 调用本项目的离线规则。见[大模型接入手册](docs/MODEL-INTEGRATION.md)。发布平台清单与一键发布流程见[发布指南](docs/PUBLISH.md)。
+工具还提供可单独使用的 **ipguard-review** Skill 和本地 MCP 插件。Skill 指导模型组织扫描与整改，MCP 调用本项目的离线规则。见[大模型接入手册](docs/MODEL-INTEGRATION.md)。发布平台清单与一键发布流程见[发布指南](docs/PUBLISH.md)。
 
 运行 `python scripts/package_public.py` 生成 ChatGPT 免费报告复核插件投稿包和独立报告站。见 [ChatGPT 投稿与独立站部署](docs/CHATGPT-AND-SHOP.md)。
 

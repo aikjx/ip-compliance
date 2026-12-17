@@ -11,7 +11,7 @@
 | 名称 | IPGuard Project IP Review |
 | 描述 | 解读上传的 IPGuard 扫描报告，定位证据并列出发布整改优先级 |
 | 起始问题 | 帮我整理这份 IPGuard 报告里阻挡发布的发现和复核动作 |
-| 支持入口 | https://github.com/aikjx/ip-compliance/issues |
+| 支持入口 | https://github.com/aikjx/ipguard/issues |
 
 ## 独立站 · 每份报告 USD 1.00
 

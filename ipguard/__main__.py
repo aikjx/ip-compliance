@@ -31,7 +31,7 @@ def cli():
     run = commands.add_parser("scan", help="扫描目录，导出报告并执行发布门槛")
     run.add_argument("project", type=Path)
     run.add_argument("--project-id", help="审批范围使用的唯一项目或客户标识")
-    run.add_argument("--out", type=Path, default=Path("reports") / "ip-compliance", help="报告父目录")
+    run.add_argument("--out", type=Path, default=Path("reports") / "ipguard", help="报告父目录")
     run.add_argument("--scenario", choices=SCENARIOS, default="distribution")
     run.add_argument("--markets", default="CN,US,EU", help="多个目标市场用逗号分隔")
     run.add_argument("--noncommercial", action="store_true", help="按非商业用途评估")

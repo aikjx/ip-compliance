@@ -29,7 +29,7 @@ class McpTests(unittest.TestCase):
     def client(self, *flags, from_manifest=False, clear_env=True):
         clean = {key: value for key, value in os.environ.items() if not (clear_env and key.startswith("IPGUARD_MCP_"))}
         if from_manifest:
-            entry = json.loads((ROOT / "mcp.json").read_text())["mcpServers"]["ip-compliance"]
+            entry = json.loads((ROOT / "mcp.json").read_text())["mcpServers"]["ipguard"]
             command = [sys.executable, *(part.replace("$" + "{PLUGIN_ROOT}", str(ROOT)) for part in entry["args"])]
         else:
             command = [sys.executable, str(ROOT / "mcp_server.py")]

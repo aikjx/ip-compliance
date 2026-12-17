@@ -1,6 +1,6 @@
 # IPGuard Project IP Review
 
-> Canonical display names: **IPGuard Project IP Review** (English) / **IPGuard 项目知识产权预检** (Chinese). Brand: **IPGuard**. Technical identifiers remain `ip-compliance`, `audit-project-ip`, and `aikjx-ip-compliance` for compatibility.
+> Canonical display names: **IPGuard Project IP Review** (English) / **IPGuard 项目知识产权预检** (Chinese). Brand: **IPGuard**. Repository, plugin, skill, and SkillHub slug identifiers are aligned as `ipguard`, `ipguard-review`, and `aikjx-ipguard`.
 
 [简体中文](README.zh-CN.md)
 

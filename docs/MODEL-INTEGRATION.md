@@ -6,7 +6,7 @@
 | --- | --- |
 | 插件清单 | 项目根目录的 plugin.json |
 | MCP 连接 | 项目根目录的 mcp.json |
-| 扫描 Skill | skills/audit-project-ip |
+| 扫描 Skill | skills/ipguard-review |
 | MCP 本地进程 | mcp_server.py |
 
 插件以 Python 3.8+ 启动。宿主需要支持本地 stdio。使用插件目录导入时配置授权根目录的环境变量。如果宿主提供独立的 MCP 服务器设置，直接指定 Python、入口脚本和启动参数。
@@ -26,10 +26,10 @@
 以下 Codex 配置适用于注册裸 MCP 服务。替换脚本、项目、证据与报告目录为实际路径；证据、报告目录为可选项。
 
 ~~~toml
-[mcp_servers.ip-compliance]
+[mcp_servers.ipguard]
 command = "python"
 args = [
-  "D:/tools/ip-compliance/mcp_server.py",
+  "D:/tools/ipguard/mcp_server.py",
   "--root", "D:/audit/projects",
   "--evidence-root", "D:/audit/evidence",
   "--report-dir", "D:/audit/reports"
@@ -37,15 +37,15 @@ args = [
 tool_timeout_sec = 120
 ~~~
 
-以下 Claude Code 示例从 ip-compliance 目录注册合成样本，实际使用时更换授权根目录。
+以下 Claude Code 示例从 ipguard 目录注册合成样本，实际使用时更换授权根目录。
 
 ~~~powershell
 $entry = (Resolve-Path .\mcp_server.py).Path
 $scanRoot = (Resolve-Path .\examples).Path
-claude mcp add --transport stdio --scope project ip-compliance -- python "$entry" --root "$scanRoot"
+claude mcp add --transport stdio --scope project ipguard -- python "$entry" --root "$scanRoot"
 ~~~
 
-也可将 skills/audit-project-ip 放到客户端支持的项目 Skills 目录，保留其整体结构。Windows 可用 python，Linux 若没有该命令可设为 python3。客户端配置位置与安装入口见宿主说明。[Agent Plugins 打包规范](https://developers.openai.com/plugins/build/plugins) · [Claude Code MCP](https://code.claude.com/docs/en/mcp)
+也可将 skills/ipguard-review 放到客户端支持的项目 Skills 目录，保留其整体结构。Windows 可用 python，Linux 若没有该命令可设为 python3。客户端配置位置与安装入口见宿主说明。[Agent Plugins 打包规范](https://developers.openai.com/plugins/build/plugins) · [Claude Code MCP](https://code.claude.com/docs/en/mcp)
 
 ## 一次典型调用
 

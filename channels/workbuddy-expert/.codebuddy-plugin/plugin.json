@@ -8,8 +8,8 @@
     "email": "aikjx@users.noreply.github.com"
   },
   "agents": ["./agents/ipguard-release-review.md"],
-  "skills": ["./skills/audit-project-ip"],
-  "homepage": "https://github.com/aikjx/ip-compliance",
+  "skills": ["./skills/ipguard-review"],
+  "homepage": "https://github.com/aikjx/ipguard",
   "license": "MIT",
   "displayName": {
     "en": "IPGuard Project IP Review",
