@@ -40,7 +40,7 @@ python -m ipguard scan "D:\work\delivery" --reference "D:\audit\reference-db.jso
 
 ## 大模型复核
 
-工具还提供可单独使用的 **audit-project-ip** Skill 和本地 MCP 插件。Skill 指导模型组织扫描与整改，MCP 调用本项目的离线规则。见[大模型接入手册](docs/MODEL-INTEGRATION.md)。
+工具还提供可单独使用的 **audit-project-ip** Skill 和本地 MCP 插件。Skill 指导模型组织扫描与整改，MCP 调用本项目的离线规则。见[大模型接入手册](docs/MODEL-INTEGRATION.md)。发布平台清单与一键发布流程见[发布指南](docs/PUBLISH.md)。
 
 运行 `python scripts/package_public.py` 生成 ChatGPT 免费报告复核插件投稿包和独立报告站。见 [ChatGPT 投稿与独立站部署](docs/CHATGPT-AND-SHOP.md)。
 

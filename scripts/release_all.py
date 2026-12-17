@@ -286,13 +286,15 @@ def publish_release(version, artifacts, checksum):
 
 
 def checklist_text(version, artifacts):
-    names = {name: kind for kind, name in artifacts}
     lines = [
         "# 投稿清单 · IPGuard v%s" % version,
         "",
+        "完整平台说明见 `docs/PUBLISH.md`。",
+        "",
         "## 已自动完成",
         "- GitHub Releases：全部 ZIP 与 `SHA256SUMS` 已上传到标签 `v%s`" % version,
-        "- Codex 自定义目录：`codex plugin marketplace add aikjx/ip-compliance --ref v%s`" % version,
+        "- Codex 自定义目录：`codex plugin marketplace add aikjx/ip-compliance --ref v%s`，"
+        "再执行 `codex plugin add ip-compliance@aikjx-tools`" % version,
         "- 独立报告站计价：USD 1.00 / 份报告（100 美分），支付后 7 天可重复下载",
         "",
         "## 需要网页后台人工提交（平台未提供上传 API）",
@@ -303,7 +305,7 @@ def checklist_text(version, artifacts):
         "| OpenAI Codex 本地 MCP 插件 | `ip-compliance-codex-%s.zip` | https://developers.openai.com/plugins/deploy/submission | 需已验证开发者身份及本地 MCP 投稿批准；连接方式 stdio |" % version,
         "| WorkBuddy 开放平台技能投稿 | `ip-compliance-workbuddy-market-%s.zip` | https://open.workbuddy.cn/docs/skill | SKILL.md 已内嵌中英文展示字段与版本 |" % version,
         "| WorkBuddy「配置专家」 | `ip-compliance-workbuddy-expert-%s.zip` | https://open.workbuddy.cn/docs/expert | 根目录含 `.codebuddy-plugin/plugin.json`、Agent 与头像 |" % version,
-        "| SkillHub 免费技能投稿 | 目录 `aikjx-ip-compliance-%s` | https://skillhub.cn/tutorials | `skillhub publish .\\dist\\aikjx-ip-compliance-%s --dry-run` 后正式发布 |" % (version, version),
+        "| SkillHub 免费技能投稿 | 目录 `aikjx-ip-compliance-%s` | https://skillhub.cn/tutorials | 需支持 publish 的发行版 CLI 或网页后台；本机 CLI 可能仅支持本地安装 |" % version,
         "",
         "## 本地导入 / 独立部署",
         "",
@@ -316,10 +318,9 @@ def checklist_text(version, artifacts):
         "",
         "## 产物校验",
         "",
-        "```",
-        "SHA256SUMS 中列出的文件：",
-        *["- %s" % name for _, name in sorted(artifacts, key=lambda item: item[1])],
-        "```",
+        "以下文件均已列入 `SHA256SUMS`：",
+        "",
+        *["- `%s`" % name for _, name in sorted(artifacts, key=lambda item: item[1])],
         "",
     ]
     return "\n".join(lines)

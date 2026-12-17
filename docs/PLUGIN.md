@@ -4,12 +4,12 @@
 
 | 入口 | 选择的文件 |
 | --- | --- |
-| 独立本地工作台和 CLI | `ip-compliance-local-1.4.0.zip` |
-| CodeBuddy 或 WorkBuddy 的插件导入 | `ip-compliance-codebuddy-plugin-1.4.0.zip` |
-| WorkBuddy 的独立技能上传 | `ip-compliance-workbuddy-1.4.0.zip` |
-| WorkBuddy 开放平台投稿 | `ip-compliance-workbuddy-market-1.4.0.zip` |
-| WorkBuddy 开放平台「配置专家」 | `ip-compliance-workbuddy-expert-1.4.0.zip` |
-| Codex 本地插件 | `ip-compliance-codex-1.4.0.zip` |
+| 独立本地工作台和 CLI | `ip-compliance-local-1.4.1.zip` |
+| CodeBuddy 或 WorkBuddy 的插件导入 | `ip-compliance-codebuddy-plugin-1.4.1.zip` |
+| WorkBuddy 的独立技能上传 | `ip-compliance-workbuddy-1.4.1.zip` |
+| WorkBuddy 开放平台投稿 | `ip-compliance-workbuddy-market-1.4.1.zip` |
+| WorkBuddy 开放平台「配置专家」 | `ip-compliance-workbuddy-expert-1.4.1.zip` |
+| Codex 本地插件 | `ip-compliance-codex-1.4.1.zip` |
 
 如果插件入口要求目录，请解压插件包并选择直接包含 `.codebuddy-plugin` 的目录。该目录内的清单是 `.codebuddy-plugin/plugin.json`。技能包适用于独立技能上传入口。 [CodeBuddy 插件规范](https://www.codebuddy.cn/docs/cli/plugins) · [WorkBuddy 技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
 
@@ -34,12 +34,12 @@ python -m ipguard scan 'D:/audit/projects/my-app'
 
 | Import surface | Bundle |
 | --- | --- |
-| Standalone local workbench and CLI | `ip-compliance-local-1.4.0.zip` |
-| CodeBuddy or WorkBuddy plugin importer | `ip-compliance-codebuddy-plugin-1.4.0.zip` |
-| WorkBuddy standalone skill uploader | `ip-compliance-workbuddy-1.4.0.zip` |
-| WorkBuddy Open Platform submission | `ip-compliance-workbuddy-market-1.4.0.zip` |
-| WorkBuddy Open Platform Configure Expert | `ip-compliance-workbuddy-expert-1.4.0.zip` |
-| Codex local plugin | `ip-compliance-codex-1.4.0.zip` |
+| Standalone local workbench and CLI | `ip-compliance-local-1.4.1.zip` |
+| CodeBuddy or WorkBuddy plugin importer | `ip-compliance-codebuddy-plugin-1.4.1.zip` |
+| WorkBuddy standalone skill uploader | `ip-compliance-workbuddy-1.4.1.zip` |
+| WorkBuddy Open Platform submission | `ip-compliance-workbuddy-market-1.4.1.zip` |
+| WorkBuddy Open Platform Configure Expert | `ip-compliance-workbuddy-expert-1.4.1.zip` |
+| Codex local plugin | `ip-compliance-codex-1.4.1.zip` |
 
 If the importer asks for a directory, extract the plugin ZIP and select the folder directly containing `.codebuddy-plugin/plugin.json`. The manifest, `mcp.json`, and `skills/` are packaged for the plugin importer. [CodeBuddy plugin reference](https://www.codebuddy.cn/docs/cli/plugins-reference)
 

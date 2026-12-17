@@ -130,7 +130,7 @@ def package(output):
     local_paths = ("README.md", "README.zh-CN.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
                    "requirements-optional.txt", "start.bat", "start.sh", "docs/ADOPTION.md",
                    "docs/COVERAGE.md", "docs/ENTERPRISE.md", "docs/FONT-BUSINESS.md", "docs/GROWTH.md", "docs/MODEL-INTEGRATION.md",
-                   "docs/PLUGIN.md", "examples/release-sample/art/demo-logo.svg",
+                   "docs/PLUGIN.md", "docs/PUBLISH.md", "examples/release-sample/art/demo-logo.svg",
                    "examples/release-sample/docs/architecture.md", "examples/release-sample/package.json",
                    "examples/release-sample/package-lock.json")
     local = {path: (ROOT / path).read_bytes() for path in local_paths}

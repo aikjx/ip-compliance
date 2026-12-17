@@ -29,7 +29,7 @@ For font metadata, perceptual image matching, or TOML support on Python versions
 
 ## Plugins and integrations
 
-Run `python scripts/package_channels.py` from a repository checkout to build the distributions. The local ZIP includes the CLI, workbench, startup scripts, and a sample. Choose the CodeBuddy plugin ZIP for plugin import, the standalone WorkBuddy ZIP for skill upload, or the Codex ZIP for Codex. [Bilingual installation guide](docs/PLUGIN.md)
+Run `python scripts/package_channels.py` from a repository checkout to build the distributions. The local ZIP includes the CLI, workbench, startup scripts, and a sample. Choose the CodeBuddy plugin ZIP for plugin import, the standalone WorkBuddy ZIP for skill upload, or the Codex ZIP for Codex. [Bilingual installation guide](docs/PLUGIN.md) · [Publishing and plugin platform guide](docs/PUBLISH.md)
 
 The MCP server restricts scans to an operator-configured root. The CLI and local workbench scan without a model. Optional model review is configured separately. [Model integration](docs/MODEL-INTEGRATION.md) · [Enterprise rollout](docs/ADOPTION.md)
 
